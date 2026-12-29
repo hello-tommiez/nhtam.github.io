@@ -29,8 +29,8 @@ const preview = new URLSearchParams(location.search).has('preview')
 const calm = preview || matchMedia('(prefers-reduced-motion: reduce)').matches
 const all = (selector) => [...document.querySelectorAll(selector)]
 
-/** Hiện chữ dần từng ký tự, từ trái sang phải. Cụm `mark` trong câu được gạch chân. */
-function reveal(el, text, mark = '') {
+/** Hiện chữ dần từng ký tự, từ trái sang phải. Cụm `mark` trong câu được gạch chân theo kiểu của `className`. */
+function reveal(el, text, mark = '', className = 'marked') {
   text = text.normalize('NFC')
   mark = mark.normalize('NFC')
   const chars = [...text]
@@ -43,12 +43,16 @@ function reveal(el, text, mark = '') {
   const shown = document.createElement('span')
   shown.className = 'reveal'
   shown.ariaHidden = 'true'
+  const marked = document.createElement('span')
+  marked.className = className
+  marked.style.animationDelay = `${Math.round((to * REVEAL_MS) / chars.length)}ms`
   chars.forEach((char, i) => {
     const span = document.createElement('span')
     span.textContent = char
-    if (at >= 0 && i >= from && i < to) span.className = 'marked'
     span.style.animationDelay = `${Math.round((i * REVEAL_MS) / chars.length)}ms`
-    shown.append(span)
+    if (at < 0 || i < from || i >= to) return shown.append(span)
+    if (i === from) shown.append(marked)
+    marked.append(span)
   })
   el.replaceChildren(spoken, shown)
 }
@@ -59,24 +63,26 @@ let titleTimer
 
 function startHero(lang, index = 0) {
   clearInterval(titleTimer)
-  const titles = content.hero.titles.map((title) => title[lang]).filter(Boolean)
+  // Nội dung lưu trước khi có ô Highlight thì mỗi tiêu đề chỉ là một câu { vi, en }.
+  const titles = content.hero.titles.map((title) => ({ text: (title.text ?? title)[lang], mark: title.highlight?.[lang] })).filter(({ text }) => text)
   if (!titles.length) return heroTitle.replaceChildren()
   // Mọi tiêu đề nằm chung một ô, câu dài nhất giữ chiều cao nên trang không bị nhảy.
-  const sizers = titles.map((title) => {
+  const sizers = titles.map(({ text }) => {
     const span = document.createElement('span')
     span.className = 'hero__sizer'
     span.ariaHidden = 'true'
-    span.textContent = title
+    span.textContent = text
     return span
   })
   const current = document.createElement('span')
   heroTitle.replaceChildren(...sizers, current)
+  const show = () => reveal(current, titles[index].text, titles[index].mark, 'brushed')
   index = Math.min(index, titles.length - 1)
-  reveal(current, titles[index])
+  show()
   if (calm || titles.length === 1) return
   titleTimer = setInterval(() => {
     index = (index + 1) % titles.length
-    reveal(current, titles[index])
+    show()
   }, TITLE_MS)
 }
 

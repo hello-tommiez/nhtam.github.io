@@ -84,7 +84,10 @@ const TABS = {
     label: 'Hero',
     heading: 'Hero',
     texts: ({ hero }) => [
-      ...hero.titles.map((text, i) => ({ name: `Title ${i + 1}`, text })),
+      ...hero.titles.flatMap(({ text, highlight }, i) => [
+        { name: `Title ${i + 1}`, text },
+        { name: `Highlight ${i + 1}`, text: highlight },
+      ]),
       { name: 'Description', text: hero.desc },
       { name: 'Laptop', text: hero.actions.laptop.label },
       { name: 'Paper', text: hero.actions.paper.label },
@@ -309,18 +312,19 @@ function renderHero({ hero }) {
     updatePreview()
   }
   return [
-    ...hero.titles.map((text, i) =>
-      bilingual(`Title ${i + 1}`, text, {
+    ...hero.titles.flatMap((title, i) => [
+      bilingual(`Title ${i + 1}`, title.text, {
         long: true,
         onfocus: shows(i),
-        extra: hero.titles.length > 1 ? linkButton('Remove', () => removeItem(hero.titles, text, `Title ${i + 1}`)) : null,
+        extra: hero.titles.length > 1 ? linkButton('Remove', () => removeItem(hero.titles, title, `Title ${i + 1}`)) : null,
       }),
-    ),
+      bilingual(`Highlight ${i + 1}`, title.highlight, { onfocus: shows(i) }),
+    ]),
     addButton('Add Title', () => {
-      const text = newText()
-      hero.titles.push(text)
+      const title = { text: newText(), highlight: newText() }
+      hero.titles.push(title)
       renderTab()
-      views.get(text).focus()
+      views.get(title.text).focus()
     }),
     bilingual('Description', hero.desc, { long: true }),
     divider('Actions'),
@@ -785,7 +789,7 @@ function updatePreview() {
   const draft = toPreview(edit)
   if (draft.about.portrait) draft.about.portrait = imageUrl(draft.about.portrait)
   // Tiêu đề trống không được vẽ, nên phải đếm lại vị trí.
-  const title = draft.hero.titles.slice(0, titleShown).filter((text) => text[look.lang]).length
+  const title = draft.hero.titles.slice(0, titleShown).filter(({ text }) => text[look.lang]).length
   show(draft, { lang: look.lang, section: tab, title })
   fitPreview()
 }
@@ -906,7 +910,9 @@ async function start(name, token) {
   repo = new Repo(name, token)
   const user = await repo.signIn()
   const content = await repo.load()
-  edit = toEdit({ ...content, cursor: fillCursor(content.cursor) })
+  // Nội dung lưu trước khi có ô Highlight thì mỗi tiêu đề chỉ là một câu { vi, en }.
+  const titles = content.hero.titles.map((title) => (title.text ? title : { text: title, highlight: { vi: '', en: '' } }))
+  edit = toEdit({ ...content, hero: { ...content.hero, titles }, cursor: fillCursor(content.cursor) })
   savedJson = JSON.stringify(toSave(edit))
   useSavedCursors()
   const latest = [...edit.journey.stages].sort((a, b) => b.start.localeCompare(a.start))[0]

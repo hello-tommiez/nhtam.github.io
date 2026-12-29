@@ -422,7 +422,7 @@ a:has(> .logo):hover {
   font-size: 18px;
 }
 
-.reveal > span {
+.reveal span:not(.marked, .brushed) {
   animation: reveal 0.12s linear backwards;
 }
 @keyframes reveal {
@@ -1114,11 +1114,27 @@ a:has(> .logo):hover {
 
 [hidden] { display: none !important; }
 
-/* Cụm từ gạch chân trong tiêu đề, nhập ở ô Highlight của CMS */
+/* Cụm từ gạch chân trong tiêu đề, nhập ở ô Highlight của CMS. Hero dùng nét cọ, mục About dùng nét thẳng. */
 .marked {
   text-decoration: underline 0.1em var(--background-interactive);
   text-underline-offset: 0.16em;
   text-decoration-skip-ink: none;
+}
+/* Nét cọ nằm sau chữ và kéo theo độ dài cụm từ. Cụm từ xuống dòng thì mỗi dòng một nét. */
+.brushed {
+  margin-inline: -0.09em -0.22em;
+  padding: 0 0.22em 0.27em 0.09em;
+  background: url('../assets/highlight-brush.svg') left bottom / 100% 0.56em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.reveal .brushed {
+  animation: brush 0.4s ease-out backwards;
+}
+@keyframes brush {
+  from {
+    background-size: 0 0.56em;
+  }
 }
 
 /* CMS xem thử: chỉ hiện một phần, không chạy hiệu ứng */

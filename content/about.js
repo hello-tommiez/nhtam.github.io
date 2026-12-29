@@ -1,18 +1,36 @@
-// Nội dung trang About, con trỏ và tooltip. Sửa trong CMS (/admin), không cần sửa tay file này.
+// Nội dung trang About. Sửa trong CMS (/admin), không cần sửa tay file này.
 window.ABOUT = {
   "hero": {
     "titles": [
       {
-        "vi": "Ý tưởng của bạn giải quyết chuyện gì, cho ai?",
-        "en": "What does your idea solve, and who is it for?"
+        "text": {
+          "vi": "Ý tưởng của bạn giải quyết chuyện gì, cho ai?",
+          "en": "What does your idea solve, and who is it for?"
+        },
+        "highlight": {
+          "vi": "giải quyết",
+          "en": "solve"
+        }
       },
       {
-        "vi": "Mình gỡ rối vấn đề trước, rồi mới vẽ giao diện",
-        "en": "I untangle the problem first, then draw the interface"
+        "text": {
+          "vi": "Mình gỡ rối vấn đề trước, rồi mới vẽ giao diện",
+          "en": "I untangle the problem first, then draw the interface"
+        },
+        "highlight": {
+          "vi": "gỡ rối",
+          "en": "untangle"
+        }
       },
       {
-        "vi": "Ra mắt rồi, mình vẫn xem mọi người dùng ra sao",
-        "en": "After launch, I keep learning from how people use it"
+        "text": {
+          "vi": "Ra mắt rồi, mình vẫn xem mọi người dùng ra sao",
+          "en": "After launch, I keep learning from how people use it"
+        },
+        "highlight": {
+          "vi": "vẫn xem",
+          "en": "keep learning"
+        }
       }
     ],
     "desc": {
@@ -39,7 +57,7 @@ window.ABOUT = {
           "vi": "Liên hệ",
           "en": "Contact"
         },
-        "link": ""
+        "link": "#contact"
       }
     }
   },
@@ -213,71 +231,5 @@ window.ABOUT = {
         }
       }
     ]
-  },
-  "cursor": {
-    "default": {
-      "image": "assets/cursor-default@2x.png",
-      "x": 3,
-      "y": 3
-    },
-    "pointer": {
-      "image": "assets/cursor-pointer@2x.png",
-      "x": 12,
-      "y": 3
-    },
-    "tips": {
-      "projects": {
-        "vi": "Xem dự án",
-        "en": "See my projects"
-      },
-      "resume": {
-        "vi": "Xem lý lịch",
-        "en": "See my resume"
-      },
-      "contact": {
-        "vi": "Xem cách liên hệ",
-        "en": "See contact info"
-      },
-      "home": {
-        "vi": "Về trang chủ",
-        "en": "Go to home page"
-      },
-      "here": {
-        "vi": "Bạn đang ở đây",
-        "en": "You are here"
-      },
-      "english": {
-        "vi": "Read in English",
-        "en": "Read in English"
-      },
-      "vietnamese": {
-        "vi": "Đọc tiếng Việt",
-        "en": "Đọc tiếng Việt"
-      },
-      "menu": {
-        "vi": "Mở hoặc đóng menu",
-        "en": "Open or close menu"
-      },
-      "email": {
-        "vi": "Viết email cho mình",
-        "en": "Write me an email"
-      },
-      "linkedin": {
-        "vi": "Mở LinkedIn",
-        "en": "Open LinkedIn"
-      },
-      "instagram": {
-        "vi": "Mở Instagram",
-        "en": "Open Instagram"
-      },
-      "top": {
-        "vi": "Lên đầu trang",
-        "en": "Back to top"
-      },
-      "soon": {
-        "vi": "Sắp có",
-        "en": "Coming soon"
-      }
-    }
   }
 }
