@@ -9,7 +9,7 @@ window.ABOUT = {
         },
         "highlight": {
           "vi": "giải quyết",
-          "en": "idea solve"
+          "en": "solve"
         }
       },
       {
