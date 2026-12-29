@@ -122,7 +122,7 @@ window.ABOUT = {
           "vi": "Coursera",
           "en": "Coursera"
         },
-        "show": true
+        "show": false
       }
     ]
   },
