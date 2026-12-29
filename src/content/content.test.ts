@@ -4,7 +4,7 @@ import { pendingByTab } from '../cms/pending'
 import { applyTranslation, approve, editEn, editVi, emptyField, isPending, liveText } from './field'
 import type { AboutContent, Field } from './types'
 import { isAboutContent } from './validate'
-import { toView } from './view'
+import { hasContent, toView } from './view'
 
 const file = (): unknown => JSON.parse(readFileSync('public/content/about.json', 'utf8'))
 const pair = (text: string): Field => ({ vi: text, en: text, status: 'approved' })
@@ -78,6 +78,16 @@ describe('content file', () => {
     c.journey.stages.push({ id: 'x', role: editVi(emptyField(), 'Mới'), start: '01 / 2019', company: '', desc: emptyField(), current: false })
     expect(toView(c, 'vi', 'live').journey.stages).toHaveLength(2)
     expect(toView(c, 'vi', 'draft').journey.stages[0].id).toBe('x')
+  })
+  it('counts a section as empty until something in it is approved', () => {
+    const c = seed()
+    c.hero = { titles: [emptyField()], desc: emptyField(), actions: c.hero.actions }
+    for (const action of Object.values(c.hero.actions)) action.label = emptyField()
+    expect(hasContent(toView(c, 'vi', 'live'), 'hero')).toBe(false)
+    c.hero.titles[0] = editVi(emptyField(), 'Mới')
+    expect(hasContent(toView(c, 'vi', 'live'), 'hero')).toBe(false)
+    expect(hasContent(toView(c, 'vi', 'draft'), 'hero')).toBe(true)
+    expect(hasContent(toView(c, 'vi', 'live'), 'journey')).toBe(true)
   })
   it('names what is pending per tab', () => {
     const c = seed()

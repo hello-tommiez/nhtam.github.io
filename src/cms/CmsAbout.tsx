@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button } from '../components/Button'
+import { Button, ButtonLink } from '../components/Button'
 import type { AboutContent } from '../content/types'
 import { useAboutContent } from '../content/useAboutContent'
 import { saveContent } from './api'
@@ -20,6 +20,9 @@ const TAB_FORM: Record<Tab, (props: TabProps) => React.ReactNode> = {
 
 export default function CmsAbout() {
   const { content, error } = useAboutContent()
+  useEffect(() => {
+    document.title = 'TM CMS'
+  }, [])
   return (
     <div className="cms">
       <Sidebar />
@@ -87,6 +90,9 @@ function Editor({ initial }: { initial: AboutContent }) {
           {save.status === 'failed' && `Not saved: ${save.reason}`}
           {save.status === 'idle' && dirty && 'Unsaved changes'}
         </p>
+        <ButtonLink tone="neutral" href="/" target="_blank">
+          View page
+        </ButtonLink>
         <Button disabled={save.status === 'saving'} onClick={() => (total ? setAsking(true) : commit())}>
           {save.status === 'saving' ? 'Saving…' : 'Save Changes'}
         </Button>

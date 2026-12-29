@@ -80,3 +80,17 @@ export function toView(c: AboutContent, lang: Lang, mode: 'live' | 'draft'): Pag
     },
   }
 }
+
+/** Whether a section has anything to show. */
+export function hasContent({ hero, about, journey, guidelines }: PageView, key: keyof PageView): boolean {
+  switch (key) {
+    case 'hero':
+      return Boolean(hero.titles.length || hero.desc || Object.values(hero.actions).some((a) => a.label))
+    case 'about':
+      return Boolean(about.avatar || about.title || about.intro || about.experience || about.now || about.certTitle)
+    case 'journey':
+      return Boolean(journey.title || journey.desc || journey.stages.length)
+    case 'guidelines':
+      return Boolean(guidelines.title || guidelines.desc || guidelines.rules.length)
+  }
+}

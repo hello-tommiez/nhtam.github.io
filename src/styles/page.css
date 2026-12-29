@@ -17,3 +17,11 @@
 .page__note h1 {
   font-size: 32px;
 }
+.page--full {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.page--full > main {
+  flex: 1;
+}

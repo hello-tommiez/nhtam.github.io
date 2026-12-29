@@ -1,3 +1,23 @@
+.logo {
+  position: relative;
+  display: block;
+  height: var(--logo-height, 56px);
+  aspect-ratio: 170 / 120;
+}
+.logo img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68.24%;
+  height: 100%;
+}
+.logo img + img {
+  top: 80%;
+  left: 41.18%;
+  width: 58.82%;
+  height: 20%;
+}
+
 .icon {
   display: inline-block;
   flex: none;
@@ -52,7 +72,7 @@
   transform: translateY(-2px);
   box-shadow: 0 calc(var(--edge) + 2px) 0 var(--edge-color);
 }
-.button--brand:hover:not(:disabled) {
+.button--brand:hover:not(:disabled, [aria-disabled='true']) {
   --face: var(--background-interactive-hover);
   --edge-color: var(--background-interactive-active);
 }
@@ -62,6 +82,9 @@
 }
 .button:disabled {
   opacity: 0.6;
+}
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
 }
 
 .button-text {

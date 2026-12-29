@@ -3,10 +3,7 @@ import { LANG_OPTIONS, Segmented } from '../components/Segmented'
 import type { AboutContent, Lang } from '../content/types'
 import { toView } from '../content/view'
 import { FixedLang } from '../i18n'
-import { About } from '../sections/About'
-import { Guidelines } from '../sections/Guidelines'
-import { Hero } from '../sections/Hero'
-import { Journey } from '../sections/Journey'
+import { Sections } from '../sections/Sections'
 import type { Tab } from './pending'
 import '../styles/page.css'
 
@@ -47,10 +44,7 @@ export function Preview({ content, tab }: { content: AboutContent; tab: Tab }) {
       <div ref={frame} className="preview__frame" style={{ height: size.height * scale + 2 }}>
         <div ref={page} inert className="page" style={{ width: WIDTH[device], transform: `scale(${scale})` }}>
           <FixedLang lang={lang}>
-            {tab === 'hero' && <Hero key={lang} {...view.hero} />}
-            {tab === 'about' && <About {...view.about} />}
-            {tab === 'journey' && <Journey {...view.journey} />}
-            {tab === 'guidelines' && <Guidelines {...view.guidelines} />}
+            <Sections view={view} only={tab} />
           </FixedLang>
         </div>
       </div>

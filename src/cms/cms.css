@@ -480,6 +480,8 @@ textarea.input--line {
   margin: 8px 0 20px;
 }
 .preview__frame {
+  /* Empty box while the section has no content. */
+  min-height: 240px;
   max-height: calc(100vh - 160px);
   overflow: hidden auto;
   border: 1px solid var(--border-container);
