@@ -18,44 +18,74 @@ const HERO_TITLES = {
   ],
 }
 
-// Chữ tiếng Việt lấy thẳng từ index.html.
-const EN = {
-  about: 'About',
-  projects: 'Projects',
-  blog: 'Blogs',
-  contact: 'Contact',
-  resume: 'Resume',
-  emailMe: 'Email me',
-  heroDesc: 'I’m Tommiez, a Product Designer. This is how I think before, during and after every design.',
-  aboutTitle: 'I studied software, then chose design',
-  aboutIntro: 'I studied Software Engineering at HUFLIT and have been designing since 2021.',
-  aboutExperience: 'I’ve designed a payment flow, a hiring platform and an HR system.',
-  aboutNow: 'Now at OceanLabs, I help people with no editing skills make videos with AI.',
-  certificates: 'Education & Certificates',
-  journeyTitle: 'My design journey',
-  journeyDesc: 'Each stage gave me a new way of looking at design.',
-  stage1Role: 'Starting in design',
-  stage1Desc: 'Designed BuyMed’s payment flow so people feel safe when they pay.',
-  stage2Role: 'Deeper into product',
-  stage2Desc: 'Asked 10 developers how they work, then set the hiring platform’s layout.',
-  stage3Role: 'Leading a team',
-  stage3Desc: 'Set design rules and reviewed every module for a team of up to 5 designers.',
-  stage4Role: 'Stepping into AI',
-  stage4Desc: 'Designing an AI video tool, from the first idea to the error messages.',
-  workTitle: 'How I work',
-  workDesc: 'Three rules I follow, with examples from real work.',
-  rule1Title: 'Challenge tedious flows',
-  rule1Desc: 'Paydaes payslips take 40% fewer steps since I got the client to swap drag-and-drop for multi-select.',
-  rule2Title: 'Back it with numbers',
-  rule2Desc: 'Numbers help me settle design choices. On payslips, requests dropped from 5 to just 1.',
-  rule3Title: 'Keep systems consistent',
-  rule3Desc: 'One change in the design system updates all 124 modules at once.',
-  footerTitle: 'Sit down and tell me about your idea',
-  footerDesc: 'I’ll start with a question: what does it solve, and who is it for?',
-  pages: 'Pages',
-  social: 'Socials',
-  copyright: '© 2026 TM Studio. Designed and built by me.',
-  backToTop: 'Back to top',
+// Chữ tiếng Anh lấy thẳng từ index.html.
+const VI = {
+  about: 'Giới thiệu',
+  projects: 'Dự án',
+  blog: 'Blog',
+  contact: 'Liên hệ',
+  resume: 'Lý lịch',
+  emailMe: 'Gửi email cho mình',
+  heroDesc: 'Mình là Hồng Tâm, Product Designer. Đây là cách mình nghĩ trước, trong và sau mỗi bản thiết kế.',
+  aboutTitle: 'Mình học phần mềm, rồi chọn thiết kế',
+  aboutIntro: 'Mình học Kỹ thuật phần mềm tại HUFLIT và làm thiết kế từ năm 2021.',
+  aboutExperience: 'Mình từng làm luồng thanh toán, nền tảng tuyển dụng và hệ thống nhân sự.',
+  aboutNow: 'Hiện ở OceanLabs, mình giúp người không biết dựng phim làm video bằng AI.',
+  certificates: 'Học vấn & Chứng chỉ',
+  journeyTitle: 'Hành trình của mình',
+  journeyDesc: 'Mỗi chặng cho mình một cách nhìn mới về thiết kế.',
+  stage1Role: 'Bắt đầu với thiết kế',
+  stage1Desc: 'Thiết kế luồng thanh toán BuyMed để người dùng yên tâm trả tiền.',
+  stage2Role: 'Đi sâu vào sản phẩm',
+  stage2Desc: 'Khảo sát 10 lập trình viên để chọn bố cục cho nền tảng tuyển dụng.',
+  stage3Role: 'Dẫn dắt đội nhóm',
+  stage3Desc: 'Đặt quy tắc thiết kế và duyệt từng module cho đội có tối đa 5 designer.',
+  stage4Role: 'Bước vào mảng AI',
+  stage4Desc: 'Thiết kế công cụ làm video AI, từ lúc nhập ý tưởng đến khi báo lỗi.',
+  workTitle: 'Cách mình làm việc',
+  workDesc: 'Ba nguyên tắc mình theo, kèm ví dụ từ dự án thật.',
+  rule1Title: 'Hỏi lại những luồng tốn công',
+  rule1Desc: 'Phiếu lương Paydaes bớt 40% số bước sau khi mình thuyết phục khách đổi kéo thả sang chọn nhiều.',
+  rule2Title: 'Chứng minh bằng con số',
+  rule2Desc: 'Số liệu giúp mình chốt thiết kế. Ở phần phiếu lương, số request giảm từ 5 xuống còn 1.',
+  rule3Title: 'Giữ hệ thống nhất quán',
+  rule3Desc: 'Sửa một chỗ trong design system là cả 124 module cùng cập nhật.',
+  footerTitle: 'Ngồi xuống, kể mình nghe ý tưởng của bạn',
+  footerDesc: 'Mình sẽ bắt đầu bằng câu hỏi: nó giải quyết chuyện gì, và cho ai?',
+  pages: 'Trang',
+  social: 'Mạng xã hội',
+  copyright: '© 2026 TM Studio. Thiết kế và xây dựng bởi mình.',
+  backToTop: 'Lên đầu trang',
+}
+
+// Chữ trong tooltip của con trỏ, nối với index.html bằng data-tip.
+const TIPS = {
+  en: {
+    soon: 'Coming soon',
+    home: 'Go to home page',
+    here: 'You are here',
+    contact: 'See contact info',
+    email: 'Write me an email',
+    linkedin: 'Open LinkedIn',
+    instagram: 'Open Instagram',
+    english: 'Read in English',
+    vietnamese: 'Đọc tiếng Việt',
+    menu: 'Open or close menu',
+    top: 'Back to top',
+  },
+  vi: {
+    soon: 'Sắp có',
+    home: 'Về trang chủ',
+    here: 'Bạn đang ở đây',
+    contact: 'Xem cách liên hệ',
+    email: 'Viết email cho mình',
+    linkedin: 'Mở LinkedIn',
+    instagram: 'Mở Instagram',
+    english: 'Read in English',
+    vietnamese: 'Đọc tiếng Việt',
+    menu: 'Mở hoặc đóng menu',
+    top: 'Lên đầu trang',
+  },
 }
 
 const REVEAL_MS = 1200
@@ -107,10 +137,106 @@ function startHero(lang) {
   }, TITLE_MS)
 }
 
+/* ---------- Tooltip của con trỏ ---------- */
+const tip = document.createElement('div')
+tip.className = 'cursor-tip'
+tip.ariaHidden = 'true'
+document.body.append(tip)
+
+function hideTip() {
+  tip.classList.remove('is-shown')
+}
+
+/** Đặt tooltip dưới bàn tay; sát mép màn hình thì đẩy vào trong hoặc lật lên trên. */
+function showTip(action, x, y) {
+  tip.textContent = TIPS[document.documentElement.lang][action.dataset.tip]
+  const left = Math.max(8, Math.min(x - 12, document.documentElement.clientWidth - tip.offsetWidth - 8))
+  const below = y + 33
+  const top = below + tip.offsetHeight + 8 > innerHeight ? y - tip.offsetHeight - 11 : below
+  tip.style.translate = `${left}px ${top}px`
+  tip.classList.add('is-shown')
+}
+
+document.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse') return
+  const action = event.target.closest('[data-tip]')
+  if (action) showTip(action, event.clientX, event.clientY)
+  else hideTip()
+})
+// Đi bằng phím Tab cũng thấy tooltip, nằm ngay dưới nút đang chọn.
+document.addEventListener('focusin', (event) => {
+  const action = event.target.closest('[data-tip]')
+  if (!action?.matches(':focus-visible')) return hideTip()
+  const box = action.getBoundingClientRect()
+  showTip(action, box.left + 12, box.bottom - 23)
+})
+document.addEventListener('focusout', hideTip)
+document.addEventListener('scroll', hideTip, { passive: true })
+document.documentElement.addEventListener('pointerleave', hideTip)
+
+/* ---------- Nhân vật nhìn theo chuột ---------- */
+const desk = document.querySelector('.hero__desk')
+// x, y chạy từ -1 đến 1: trái/phải, trên/dưới. Phần càng gần mặt trước càng đi xa.
+const MOVES = {
+  head: (x, y) => `translate(${x * 3} ${y * 2}) rotate(${x * 4} 708 485)`,
+  ears: (x, y) => `translate(${x * -2} ${y * -1.5})`,
+  hair: (x, y) => `translate(${x * 1.5} ${y})`,
+  face: (x, y) => `translate(${x * 5} ${y * 4})`,
+  pupils: (x, y) => `translate(${x * 3.5} ${y * 4})`,
+  'arm-left': (x, y) => `rotate(${x * 1.2 + y * 0.8} 618 520)`,
+  'arm-right': (x, y) => `rotate(${x * 1.5 - y} 825 640)`,
+}
+const parts = [...desk.querySelectorAll('[data-move]')]
+const gaze = { x: 0, y: 0, toX: 0, toY: 0, frame: 0 }
+
+function moveCharacter() {
+  gaze.x += (gaze.toX - gaze.x) * 0.12
+  gaze.y += (gaze.toY - gaze.y) * 0.12
+  const settled = Math.abs(gaze.toX - gaze.x) + Math.abs(gaze.toY - gaze.y) < 0.002
+  if (settled) Object.assign(gaze, { x: gaze.toX, y: gaze.toY })
+  for (const part of parts) part.setAttribute('transform', MOVES[part.dataset.move](gaze.x, gaze.y))
+  gaze.frame = settled ? 0 : requestAnimationFrame(moveCharacter)
+}
+
+function lookAt(x, y) {
+  gaze.toX = Math.max(-1, Math.min(1, x))
+  gaze.toY = Math.max(-1, Math.min(1, y))
+  gaze.frame ||= requestAnimationFrame(moveCharacter)
+}
+
+if (!calm) {
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return
+    const box = desk.getBoundingClientRect()
+    if (box.bottom < 0) return
+    // Mắt nằm ở khoảng 48.5% chiều ngang, 24% chiều cao của hình.
+    lookAt(
+      (event.clientX - box.left - box.width * 0.485) / (innerWidth * 0.4),
+      (event.clientY - box.top - box.height * 0.24) / (innerHeight * 0.4),
+    )
+  })
+  document.documentElement.addEventListener('pointerleave', () => lookAt(0, 0))
+}
+
+/* ---------- Hành trình: chạy một lần từ trái sang phải rồi dừng ---------- */
+const stages = document.querySelector('.journey ol')
+if (!calm) {
+  stages.classList.add('is-waiting')
+  const seen = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      stages.classList.replace('is-waiting', 'is-running')
+      seen.disconnect()
+    },
+    { rootMargin: '0px 0px -30% 0px' },
+  )
+  seen.observe(stages)
+}
+
 /* ---------- Ngôn ngữ ---------- */
-const VI = {}
-for (const el of all('[data-i18n]')) VI[el.dataset.i18n] = el.textContent
-for (const el of all('[data-i18n-label]')) VI[el.dataset.i18nLabel] = el.ariaLabel
+const EN = {}
+for (const el of all('[data-i18n]')) EN[el.dataset.i18n] = el.textContent
+for (const el of all('[data-i18n-label]')) EN[el.dataset.i18nLabel] = el.ariaLabel
 
 function setLang(lang) {
   const strings = lang === 'en' ? EN : VI
@@ -121,16 +247,17 @@ function setLang(lang) {
     else el.textContent = text
   }
   for (const el of all('[data-i18n-label]')) el.ariaLabel = strings[el.dataset.i18nLabel]
-  for (const el of all('[aria-disabled]')) el.title = lang === 'en' ? 'Coming soon' : 'Sắp có'
+  for (const el of all('[aria-disabled]')) el.ariaDescription = TIPS[lang].soon
   for (const button of all('[data-lang]')) button.ariaPressed = String(button.dataset.lang === lang)
   startHero(lang)
+  hideTip()
 }
 
 function savedLang() {
   try {
-    return localStorage.getItem('lang') === 'en' ? 'en' : 'vi'
+    return localStorage.getItem('lang') === 'vi' ? 'vi' : 'en'
   } catch {
-    return 'vi'
+    return 'en'
   }
 }
 
@@ -151,6 +278,7 @@ for (const link of all('[data-contact]')) {
   const value = CONTACT[kind]
   if (!value) {
     link.ariaDisabled = 'true'
+    link.dataset.tip = 'soon'
   } else if (kind === 'email') {
     link.href = `mailto:${value}`
   } else {
