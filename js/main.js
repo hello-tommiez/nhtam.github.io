@@ -72,6 +72,9 @@ const TIPS = {
     vietnamese: 'Đọc tiếng Việt',
     menu: 'Open or close menu',
     top: 'Back to top',
+    huflit: 'Software Engineering, HUFLIT',
+    colorme: 'ColorME',
+    coursera: 'Coursera',
   },
   vi: {
     soon: 'Sắp có',
@@ -85,6 +88,9 @@ const TIPS = {
     vietnamese: 'Đọc tiếng Việt',
     menu: 'Mở hoặc đóng menu',
     top: 'Lên đầu trang',
+    huflit: 'Kỹ thuật phần mềm, HUFLIT',
+    colorme: 'ColorME',
+    coursera: 'Coursera',
   },
 }
 
