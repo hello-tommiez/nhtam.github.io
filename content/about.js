@@ -50,8 +50,8 @@ window.ABOUT = {
       "en": "I studied software, then chose design"
     },
     "highlight": {
-      "vi": "",
-      "en": ""
+      "vi": "chọn thiết kế",
+      "en": "Chose design"
     },
     "intro": {
       "vi": "Mình học Kỹ thuật phần mềm tại HUFLIT và làm thiết kế từ năm 2021.",
@@ -104,7 +104,7 @@ window.ABOUT = {
           "vi": "Coursera",
           "en": "Coursera"
         },
-        "show": true
+        "show": false
       }
     ]
   },
