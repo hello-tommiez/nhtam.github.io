@@ -19,7 +19,7 @@ window.ABOUT = {
         },
         "highlight": {
           "vi": "gỡ rối",
-          "en": "untangle the problem"
+          "en": "untangle"
         }
       },
       {
@@ -29,7 +29,7 @@ window.ABOUT = {
         },
         "highlight": {
           "vi": "dùng ra sao",
-          "en": "how people use it"
+          "en": "use it"
         }
       }
     ],
