@@ -12,18 +12,23 @@
     <link rel="stylesheet" href="css/style.css" />
     <script>
       // Số phút ở cuối link giúp trang luôn lấy bản mới sau khi lưu trong CMS.
+      // saved.js là bản CMS đã lưu. Chưa có thì dùng about.js, bản gốc đi kèm code.
       window.aboutReady = new Promise((done) => {
-        const script = document.createElement('script')
-        script.src = `content/about.js?v=${Math.floor(Date.now() / 60000)}`
-        script.onload = script.onerror = done
-        document.head.append(script)
+        const load = (file, onerror) => {
+          const script = document.createElement('script')
+          script.src = `content/${file}?v=${Math.floor(Date.now() / 60000)}`
+          script.onload = done
+          script.onerror = onerror
+          document.head.append(script)
+        }
+        load('saved.js', () => load('about.js', done))
       })
     </script>
     <script src="js/cursor.js" defer></script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
-    <!-- Nội dung 4 phần chính lấy từ content/about.js (sửa trong CMS), nối bằng data-text. Chữ có sẵn ở đây là bản dự phòng khi chưa tải được.
+    <!-- Nội dung 4 phần chính lấy từ content/saved.js (CMS lưu) hoặc content/about.js (bản gốc), nối bằng data-text. Chữ có sẵn ở đây là bản dự phòng khi chưa tải được.
          Menu và footer: tiếng Anh nằm trong file này, tiếng Việt nằm trong js/main.js, nối bằng data-i18n. -->
     <div class="page page--full">
       <header class="navbar">
@@ -52,7 +57,7 @@
 
       <main>
         <section class="hero">
-          <!-- Các tiêu đề nằm trong content/about.js, tự đổi sau mỗi 4 giây. -->
+          <!-- Các tiêu đề lấy từ nội dung CMS, tự đổi sau mỗi 4 giây. -->
           <h1 id="hero-title">What does your idea solve, and who is it for?</h1>
           <p data-text="hero.desc">I’m Tommiez, a Product Designer. This is how I think before, during and after every design.</p>
           <div class="hero__scene">

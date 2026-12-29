@@ -163,6 +163,77 @@ async function translate(text) {
   }
 }
 
+/* ---------- Highlight: luôn là một cụm có sẵn trong Title ---------- */
+/** Bỏ qua khác biệt chữ hoa, kiểu dấu nháy và khoảng trắng. Giống js/main.js. */
+const plain = (text) => text.normalize('NFC').replace(/[‘’]/g, "'").replace(/\s/g, ' ').toLowerCase()
+const contains = (title, phrase) => plain(title).includes(plain(phrase).trim())
+const SMALL_WORDS = new Set('a an the and or but then to of in on at for from with by it its is are be i my me you your'.split(' '))
+const weight = (word) => (SMALL_WORDS.has(word) ? 0.3 : 1)
+
+/** Hai từ giống nhau bao nhiêu, từ 0 đến 1: "choose" và "chose" là 0.83. */
+function likeness(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  const score = 1 - row[b.length] / Math.max(a.length, b.length)
+  return score < 0.65 ? 0 : score
+}
+
+/** Tìm trong `title` cụm từ gần với một trong các bản dịch `guesses` nhất. Không có cụm nào đủ giống thì trả về ''. */
+function closestPhrase(title, guesses) {
+  const split = (text) => [...text.matchAll(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)].map((match) => ({ word: plain(match[0]), from: match.index, to: match.index + match[0].length }))
+  const sum = (words) => words.reduce((total, { word }) => total + weight(word), 0)
+  const words = split(title)
+  let best = { score: 0.5, phrase: '' }
+  for (const guess of guesses.map(split).filter((list) => list.length)) {
+    for (let from = 0; from < words.length; from++) {
+      for (let to = from + 1; to <= words.length; to++) {
+        const part = words.slice(from, to)
+        const left = [...guess]
+        let same = 0
+        for (const { word } of part) {
+          const scores = left.map((item) => likeness(word, item.word) * Math.min(weight(word), weight(item.word)))
+          const top = Math.max(0, ...scores)
+          if (!top) continue
+          same += top
+          left.splice(scores.indexOf(top), 1)
+        }
+        const score = (2 * same) / (sum(part) + sum(guess))
+        if (score > best.score) best = { score, phrase: title.slice(part[0].from, part.at(-1).to) }
+      }
+    }
+  }
+  return best.phrase
+}
+
+/** Dịch riêng cụm từ dễ lệch với Title ("choose a design" thay vì "chose design"), nên chỉ dùng bản dịch để dò cụm có sẵn trong Title EN. */
+async function translateHighlight(phrase, title) {
+  if (!title.en.trim()) throw new Error('no title')
+  const guesses = [await translate(phrase)]
+  const at = plain(title.vi).indexOf(plain(phrase))
+  if (at >= 0) {
+    // Dịch cả câu với cụm từ nằm trong ngoặc kép để bộ dịch hiểu đúng ngữ cảnh.
+    const vi = title.vi.normalize('NFC')
+    const end = at + phrase.normalize('NFC').length
+    const sentence = await translate(`${vi.slice(0, at)}"${vi.slice(at, end)}"${vi.slice(end)}`)
+    const quoted = sentence.match(/["“”](.+?)["“”]/)?.[1]
+    if (quoted) guesses.push(quoted)
+  }
+  const found = closestPhrase(title.en, guesses)
+  if (!found) throw new Error('no match')
+  return found
+}
+
+/** Title EN vừa đổi mà cụm Highlight không còn trong đó: đề xuất cụm mới. */
+function followTitle({ en, mark }) {
+  if (!mark?.vi.trim() || !en.trim() || (mark.en.trim() && contains(en, mark.en))) return
+  mark.state = 'pending'
+  draftEnglish(mark)
+}
+
 /** Bản EN đang có thì không ghi đè, chỉ đề xuất. `replace` là khi bấm Retranslate. */
 async function draftEnglish(text, { replace = false } = {}) {
   const run = ++text.run
@@ -173,15 +244,16 @@ async function draftEnglish(text, { replace = false } = {}) {
   if (fill) Object.assign(text, { en: '', suggestion: '', state: 'translating' })
   refresh(text)
   try {
-    const english = await translate(source)
+    const english = text.title ? await translateHighlight(source, text.title) : await translate(source)
     if (run !== text.run) return
     if (fill) Object.assign(text, { en: english, state: 'pending' })
     else text.suggestion = english === keep ? '' : english
   } catch {
     if (run !== text.run) return
-    if (fill) Object.assign(text, { en: keep, state: 'error' })
+    if (fill || text.title) Object.assign(text, { en: keep, state: 'error' })
   }
   refresh(text)
+  if (fill) followTitle(text)
 }
 
 /* ---------- Ô song ngữ ---------- */
@@ -195,7 +267,12 @@ const statusBadge = (color, label) => h('span', { className: `status status--${c
 const smallButton = (label, onclick) => h('button', { type: 'button', className: 'button button--brand button--sm', onclick }, label)
 const linkButton = (label, onclick) => h('button', { type: 'button', className: 'link', onclick }, label)
 
-function bilingual(label, text, { long = false, extra, onfocus } = {}) {
+/** `title`: ô này là Highlight của Title đó. */
+function bilingual(label, text, { long = false, extra, onfocus, title } = {}) {
+  if (title) {
+    text.title = title
+    title.mark = text
+  }
   const input = (language) =>
     h(long ? 'textarea' : 'input', { className: 'input', value: text[language], ariaLabel: `${label}, ${language === 'vi' ? 'Vietnamese' : 'English'}`, lang: language })
   const vi = input('vi')
@@ -210,6 +287,7 @@ function bilingual(label, text, { long = false, extra, onfocus } = {}) {
     text.run++
     Object.assign(text, { suggestion: '', state: 'approved' })
     refresh(text)
+    followTitle(text)
     vi.focus()
   }
   function note(color, title, body) {
@@ -243,8 +321,10 @@ function bilingual(label, text, { long = false, extra, onfocus } = {}) {
 
     const parts = []
     const actions = []
+    // Ngôn ngữ có cụm Highlight không nằm trong Title, nên website không gạch chân được.
+    const lost = title && text.state !== 'translating' ? ['vi', 'en'].filter((language) => text[language].trim() && !contains(title[language], text[language])) : []
     if (text.state === 'error') {
-      const help = 'Translator' in self ? 'Thử lại hoặc tự nhập bản EN.' : 'Trình duyệt này chưa có bộ dịch. Dùng Chrome trên máy tính hoặc tự nhập bản EN.'
+      const help = title && 'Translator' in self ? 'Chưa tìm thấy cụm tương ứng trong Title EN. Chép cụm cần nhấn từ Title EN vào đây.' : 'Translator' in self ? 'Thử lại hoặc tự nhập bản EN.' : 'Trình duyệt này chưa có bộ dịch. Dùng Chrome trên máy tính hoặc tự nhập bản EN.'
       parts.push(note('danger', 'Chưa dịch được!', help))
       actions.push(linkButton('Try again', () => draftEnglish(text, { replace: true })))
     } else if (text.state === 'pending' && text.suggestion) {
@@ -257,8 +337,14 @@ function bilingual(label, text, { long = false, extra, onfocus } = {}) {
         }),
       )
     } else if (text.state === 'pending') {
-      if (text.vi.trim() && text.en.trim()) actions.push(smallButton('Accept', accept))
+      if (text.vi.trim() && text.en.trim() && !lost.length) actions.push(smallButton('Accept', accept))
       if (text.vi.trim()) actions.push(linkButton('Retranslate', () => draftEnglish(text, { replace: true })))
+    } else if (lost.includes('en') && text.vi.trim()) {
+      actions.push(linkButton('Retranslate', () => draftEnglish(text, { replace: true })))
+    }
+    if (lost.length && text.state !== 'error' && !text.suggestion) {
+      const names = lost.map((language) => (language === 'vi' ? 'VN' : 'EN')).join(' và ')
+      parts.push(note('warning', `Cụm này không có trong Title ${names}`, 'Website sẽ không gạch chân. Dùng đúng cụm chữ có trong Title.'))
     }
     if (actions.length) parts.push(h('div', { className: 'field__actions' }, ...actions))
     after.replaceChildren(...parts)
@@ -318,7 +404,7 @@ function renderHero({ hero }) {
         onfocus: shows(i),
         extra: hero.titles.length > 1 ? linkButton('Remove', () => removeItem(hero.titles, title, `Title ${i + 1}`)) : null,
       }),
-      bilingual(`Highlight ${i + 1}`, title.highlight, { onfocus: shows(i) }),
+      bilingual(`Highlight ${i + 1}`, title.highlight, { onfocus: shows(i), title: title.text }),
     ]),
     addButton('Add Title', () => {
       const title = { text: newText(), highlight: newText() }
@@ -375,7 +461,7 @@ function renderAbout({ about }) {
         wrongType: 'Use a JPG, PNG or WebP image.',
         max: 500,
       }),
-      h('div', { className: 'about-top__texts' }, bilingual('Title', about.title, { long: true }), bilingual('Highlight', about.highlight)),
+      h('div', { className: 'about-top__texts' }, bilingual('Title', about.title, { long: true }), bilingual('Highlight', about.highlight, { title: about.title })),
     ),
     bilingual('Intro', about.intro, { long: true }),
     bilingual('Experience', about.experience, { long: true }),
@@ -694,6 +780,7 @@ function changed() {
 
 function refresh(text) {
   views.get(text)?.draw()
+  if (text.mark) views.get(text.mark)?.draw()
   changed()
 }
 
@@ -875,7 +962,8 @@ async function save() {
     useSavedCursors()
     for (const image of images) image.saved = true
     for (const { text, vi, en, approved } of texts) if (approved) text.live = { vi, en }
-    toast('Saved. Your website updates in 1–2 minutes.')
+    const held = texts.filter(({ approved }) => !approved).length
+    toast(held ? `Saved. ${held} ${held === 1 ? 'sentence is' : 'sentences are'} not on the website until you accept ${held === 1 ? 'it' : 'them'}.` : 'Saved. Your website updates in 1–2 minutes.')
   } catch (error) {
     toast(explain(error))
   }

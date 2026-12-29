@@ -1,5 +1,8 @@
 // Đọc và ghi nội dung thẳng vào repo của website qua GitHub API.
-const CONTENT_PATH = 'content/about.js'
+// CMS lưu vào file riêng, không có trong bộ code, nên upload code mới không ghi đè nội dung đã sửa.
+const CONTENT_PATH = 'content/saved.js'
+// Bản gốc đi kèm code, chỉ dùng khi CMS chưa lưu lần nào.
+const FIRST_CONTENT_PATH = 'content/about.js'
 
 class GitHubError extends Error {
   constructor(status, message) {
@@ -69,9 +72,9 @@ class Repo {
   }
 
   /** Trả về null khi repo chưa có file nội dung. */
-  async contentFile(commit) {
+  async contentFile(commit, path = CONTENT_PATH) {
     try {
-      return await this.repo(`/contents/${CONTENT_PATH}?ref=${commit}`)
+      return await this.repo(`/contents/${path}?ref=${commit}`)
     } catch (error) {
       if (error.status === 404) return null
       throw error
@@ -79,11 +82,13 @@ class Repo {
   }
 
   async load() {
-    const file = await this.contentFile(await this.head())
-    this.contentSha = file?.sha ?? null
+    const head = await this.head()
+    const saved = await this.contentFile(head)
+    this.contentSha = saved?.sha ?? null
+    const file = saved ?? (await this.contentFile(head, FIRST_CONTENT_PATH))
     if (file) return parseContent(fromBase64(file.content))
-    const response = await fetch(`../${CONTENT_PATH}`, { cache: 'no-store' })
-    if (!response.ok) throw new GitHubError(404, `Repo chưa có file ${CONTENT_PATH}. Hãy upload file này trước.`)
+    const response = await fetch(`../${FIRST_CONTENT_PATH}`, { cache: 'no-store' })
+    if (!response.ok) throw new GitHubError(404, `Repo chưa có file ${FIRST_CONTENT_PATH}. Hãy upload file này trước.`)
     return parseContent(await response.text())
   }
 

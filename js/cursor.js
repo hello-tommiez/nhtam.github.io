@@ -1,5 +1,5 @@
 // Con trỏ và tooltip: bản gốc, dùng chung cho website và CMS.
-// Khi sửa trong CMS (Site settings), bản đã sửa nằm ở mục "cursor" của content/about.js và thay cho bản gốc này.
+// Khi sửa trong CMS (Site settings), bản đã sửa nằm ở mục "cursor" của content/saved.js và thay cho bản gốc này.
 // Điểm bấm x, y tính bằng pixel từ góc trên bên trái của hình 32 × 32.
 const CURSOR_SIZE = 32
 const CURSOR = {

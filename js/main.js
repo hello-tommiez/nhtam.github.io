@@ -6,7 +6,7 @@ const CONTACT = {
 }
 
 // Chữ của menu và footer. Bản tiếng Anh lấy thẳng từ index.html.
-// Nội dung 4 phần chính nằm trong content/about.js.
+// Nội dung 4 phần chính nằm trong content/saved.js (CMS lưu) hoặc content/about.js (bản gốc).
 const VI = {
   about: 'Giới thiệu',
   projects: 'Dự án',
@@ -29,12 +29,15 @@ const preview = new URLSearchParams(location.search).has('preview')
 const calm = preview || matchMedia('(prefers-reduced-motion: reduce)').matches
 const all = (selector) => [...document.querySelectorAll(selector)]
 
+/** Bỏ qua khác biệt chữ hoa, kiểu dấu nháy và khoảng trắng khi tìm cụm Highlight. Giữ nguyên số ký tự. Giống js/cms.js. */
+const plain = (text) => text.normalize('NFC').replace(/[‘’]/g, "'").replace(/\s/g, ' ').toLowerCase()
+
 /** Hiện chữ dần từng ký tự, từ trái sang phải. Cụm `mark` trong câu được gạch chân theo kiểu của `className`. */
 function reveal(el, text, mark = '', className = 'marked') {
   text = text.normalize('NFC')
-  mark = mark.normalize('NFC')
+  mark = mark.normalize('NFC').trim()
   const chars = [...text]
-  const at = mark ? text.toLowerCase().indexOf(mark.toLowerCase()) : -1
+  const at = mark ? plain(text).indexOf(plain(mark)) : -1
   const from = at < 0 ? -1 : [...text.slice(0, at)].length
   const to = from + [...mark].length
   const spoken = document.createElement('span')
