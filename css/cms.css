@@ -29,6 +29,7 @@ html { scrollbar-gutter: stable; }
 
 .icon { flex: none; display: block; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 .icon--upload { --icon: url('../assets/cms-upload.svg'); }
+.icon--github { --icon: url('../assets/cms-github.svg'); }
 .icon--image-off { --icon: url('../assets/cms-image-off.svg'); }
 .icon--refresh { --icon: url('../assets/cms-refresh.svg'); width: 14px; height: 14px; }
 .icon--trash { --icon: url('../assets/cms-trash.svg'); width: 14px; height: 14px; }
@@ -82,13 +83,31 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .switch--sm:checked::before { transform: translateX(12px); }
 .switch-row { display: flex; align-items: center; gap: 8px; }
 
+.checkbox { appearance: none; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--border-input); border-radius: 4px; background: var(--background-canvas); cursor: var(--cursor-pointer); }
+.checkbox:hover { border-color: var(--text-hint); }
+.checkbox:checked { border-color: var(--background-interactive); background: var(--background-interactive); }
+.checkbox:checked::before { content: ''; width: 10px; height: 8px; background: var(--text-on-interactive); -webkit-mask: url('../assets/cms-check.svg') center / contain no-repeat; mask: url('../assets/cms-check.svg') center / contain no-repeat; }
+.check-row { display: flex; align-items: center; justify-self: start; gap: 8px; line-height: 22px; }
+
 /* ===== Đăng nhập ===== */
 .login { display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; }
-.login__card { display: grid; gap: 16px; width: 100%; max-width: 400px; padding: 24px; }
-.login h1 { font-size: 24px; line-height: 1.3; }
-.login .field__label { display: block; margin-bottom: 4px; }
-.login__help { display: grid; gap: 8px; font-size: 12px; color: var(--text-supporting); }
-.login__help ul { padding-left: 16px; list-style: disc; }
+.login__card { display: grid; gap: 24px; width: 100%; max-width: 440px; padding: 40px; box-shadow: 0 4px 0 var(--shadow-ambient); }
+.login__header { display: flex; align-items: center; gap: 24px; }
+.login__header .cms-logo { flex: none; width: 72.73px; height: 64px; }
+.login__header h1 { margin-bottom: 8px; font-size: 24px; line-height: 1.3; }
+.login__header p { font-size: 12px; color: var(--text-supporting); overflow-wrap: anywhere; }
+.login__fields { display: grid; gap: 8px; }
+.login__fields .field__label { display: block; margin-bottom: 4px; }
+.login__token { position: relative; display: block; }
+.login__token .icon { position: absolute; top: 14px; left: 13px; color: var(--text-supporting); pointer-events: none; }
+.login__token .input { height: 48px; padding-left: 40px; }
+.login__footer { display: flex; align-items: center; justify-content: space-between; padding-top: 24px; border-top: 1px solid var(--border-divider); }
+.login__card:has(#token:placeholder-shown) #login-submit,
+.login__card:has(#token:not(:placeholder-shown)) #login-generate { display: none; }
+@media (max-width: 480px) {
+  .login__card { padding: 24px; }
+  .login__header { gap: 16px; }
+}
 
 /* ===== Khung CMS ===== */
 .shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }

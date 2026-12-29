@@ -1013,45 +1013,52 @@ async function start(name, token) {
   frame.src = '../index.html?preview'
 }
 
+const REPO_NAME = guessRepo() || 'hello-tommiez/nhtam.github.io'
+
+/** "Remember me" giữ token trong trình duyệt, còn lại token mất khi đóng tab. */
+function forgetToken() {
+  sessionStorage.removeItem('cms-token')
+  localStorage.removeItem('cms-token')
+}
+
+function showLoginError(message) {
+  $('login-error').textContent = message
+  $('login-error').hidden = !message
+  $('token').setAttribute('aria-invalid', String(Boolean(message)))
+}
+
 $('login-form').addEventListener('submit', async (event) => {
   event.preventDefault()
-  const name = $('repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, '')
+  if ($('login-submit').disabled) return
   const token = $('token').value.trim()
-  const error = $('login-error')
-  error.hidden = true
-  if (!/^[\w.-]+\/[\w.-]+$/.test(name)) {
-    error.textContent = 'Nhập repo theo dạng owner/repository.'
-    error.hidden = false
-    return
-  }
+  showLoginError('')
   $('login-submit').disabled = true
   try {
-    await start(name, token)
-    localStorage.setItem('cms-repo', name)
-    sessionStorage.setItem('cms-token', token)
+    await start(REPO_NAME, token)
+    forgetToken()
+    const storage = $('remember').checked ? localStorage : sessionStorage
+    storage.setItem('cms-token', token)
     $('token').value = ''
   } catch (reason) {
-    error.textContent = explain(reason)
-    error.hidden = false
+    showLoginError(explain(reason))
   }
   $('login-submit').disabled = false
 })
 
 $('logout').addEventListener('click', () => {
-  sessionStorage.removeItem('cms-token')
+  forgetToken()
   location.reload()
 })
 
 async function resume() {
-  $('repo').value = localStorage.getItem('cms-repo') ?? guessRepo()
-  const token = sessionStorage.getItem('cms-token')
+  $('login-repo').textContent = REPO_NAME
+  const token = sessionStorage.getItem('cms-token') ?? localStorage.getItem('cms-token')
   if (token) {
     try {
-      return await start($('repo').value, token)
+      return await start(REPO_NAME, token)
     } catch (reason) {
-      if (reason.status === 401) sessionStorage.removeItem('cms-token')
-      $('login-error').textContent = explain(reason)
-      $('login-error').hidden = false
+      if (reason.status === 401) forgetToken()
+      showLoginError(explain(reason))
     }
   }
   $('login').hidden = false

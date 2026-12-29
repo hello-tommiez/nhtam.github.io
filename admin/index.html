@@ -21,26 +21,30 @@
   <body class="cms">
     <main class="login" id="login" hidden>
       <form class="card login__card" id="login-form">
-        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/monogram-brand.svg" alt="" /><img src="../assets/wordmark-cms.svg" alt="" /></span>
-        <h1>Sign in with GitHub</h1>
-        <label class="field">
-          <span class="field__label">Repository</span>
-          <input class="input" id="repo" name="username" autocomplete="username" placeholder="owner/repository" spellcheck="false" autocapitalize="none" required />
-        </label>
-        <label class="field">
-          <span class="field__label">Access token</span>
-          <input class="input" id="token" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…" required />
-        </label>
-        <p class="note note--danger" id="login-error" role="alert" hidden></p>
-        <button class="button button--brand" id="login-submit">Sign in</button>
-        <div class="login__help">
-          <p><a class="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Tạo token trên GitHub</a> với hai lựa chọn sau:</p>
-          <ul>
-            <li>Repository access: chỉ chọn repo của website này</li>
-            <li>Permissions: Contents, Read and write</li>
-          </ul>
-          <p>Token chỉ được giữ trong tab này và mất khi bạn đóng tab.</p>
+        <header class="login__header">
+          <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/monogram-brand.svg" alt="" /><img src="../assets/wordmark-cms.svg" alt="" /></span>
+          <div>
+            <h1>Login CMS</h1>
+            <p>Use a GitHub token with write access to <span id="login-repo"></span>.</p>
+          </div>
+        </header>
+        <div class="login__fields">
+          <label class="field">
+            <span class="field__label">GitHub token</span>
+            <span class="login__token">
+              <span class="icon icon--github"></span>
+              <input class="input" id="token" name="password" type="password" autocomplete="current-password" placeholder="github_pat_..." aria-describedby="login-error" enterkeyhint="go" required />
+            </span>
+          </label>
+          <label class="check-row"><input class="checkbox" id="remember" type="checkbox" />Remember me</label>
+          <p class="note note--danger" id="login-error" role="alert" hidden></p>
         </div>
+        <footer class="login__footer">
+          <a class="link" href="../">← Về website</a>
+          <!-- Chưa nhập token thì hiện nút tạo token, nhập rồi thì hiện nút Sign in (xem css/cms.css). -->
+          <a class="button button--brand button--sm" id="login-generate" href="https://github.com/settings/personal-access-tokens/new?name=TM%20CMS&amp;contents=write" target="_blank" rel="noreferrer">Generate new token</a>
+          <button class="button button--brand button--sm" id="login-submit">Sign in</button>
+        </footer>
       </form>
     </main>
 
