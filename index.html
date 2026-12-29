@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TM Studio · Hồng Tâm, Product Designer</title>
+    <meta name="description" content="Mình là Hồng Tâm, Product Designer. Đây là cách mình nghĩ trước, trong và sau mỗi bản thiết kế." />
+    <link rel="icon" href="assets/monogram-brand.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Grandstander:wght@400;600&display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/main.js" defer></script>
+  </head>
+  <body>
+    <!-- Chữ tiếng Việt nằm ngay trong file này. Bản tiếng Anh nằm trong js/main.js, nối với nhau bằng data-i18n. -->
+    <div class="page page--full">
+      <header class="navbar">
+        <a href="./" class="navbar__logo">
+          <span class="logo" role="img" aria-label="TM Studio">
+            <img src="assets/monogram-mono.svg" alt="" /><img src="assets/wordmark-studio.svg" alt="" />
+          </span>
+        </a>
+        <div class="navbar__menu" id="site-menu">
+          <nav aria-label="Menu">
+            <a href="./" aria-current="page" data-i18n="about">Giới thiệu</a>
+            <span aria-disabled="true" data-i18n="projects">Dự án</span>
+            <span aria-disabled="true" data-i18n="blog">Blog</span>
+            <a href="#contact" data-i18n="contact">Liên hệ</a>
+          </nav>
+          <a class="button button--brand" data-contact="email" data-i18n="emailMe">Gửi email cho mình</a>
+        </div>
+        <div class="segmented" role="group" aria-label="Ngôn ngữ / Language">
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="vi" aria-pressed="true">VN</button>
+        </div>
+        <button type="button" class="button button--neutral button--sm button--icon navbar__toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+          <img class="is-open" src="assets/icon-menu.svg" alt="" /><img class="is-close" src="assets/icon-close.svg" alt="" />
+        </button>
+      </header>
+
+      <main>
+        <section class="hero">
+          <!-- Tiêu đề 2 và 3 nằm trong js/main.js, tự đổi sau mỗi 4 giây. -->
+          <h1 id="hero-title">Ý tưởng của bạn giải quyết chuyện gì, cho ai?</h1>
+          <p data-i18n="heroDesc">Mình là Hồng Tâm, Product Designer. Đây là cách mình nghĩ trước, trong và sau mỗi bản thiết kế.</p>
+          <div class="hero__scene">
+            <img class="hero__backdrop" src="assets/room-backdrop.svg" alt="" />
+            <img class="hero__desk" src="assets/desk-scene.svg" alt="" />
+            <a class="hotspot hotspot--laptop" aria-disabled="true"><span data-i18n="projects">Dự án</span></a>
+            <a class="hotspot hotspot--paper" aria-disabled="true"><span data-i18n="resume">Lý lịch</span></a>
+            <a class="hotspot hotspot--cup" href="#contact"><span data-i18n="contact">Liên hệ</span></a>
+          </div>
+        </section>
+
+        <section class="about">
+          <img class="about__corner" src="assets/corner.svg" alt="" />
+          <div class="about__content">
+            <h2 data-i18n="aboutTitle" data-reveal>Mình học phần mềm, rồi chọn thiết kế</h2>
+            <div class="about__text">
+              <p data-i18n="aboutIntro">Mình học Kỹ thuật phần mềm tại HUFLIT và làm thiết kế từ năm 2021.</p>
+              <p data-i18n="aboutExperience">Mình từng làm luồng thanh toán, nền tảng tuyển dụng và hệ thống nhân sự.</p>
+              <p data-i18n="aboutNow">Hiện ở OceanLabs, mình giúp người không biết dựng phim làm video bằng AI.</p>
+            </div>
+            <h3 data-i18n="certificates">Học vấn &amp; Chứng chỉ</h3>
+            <ul class="about__badges">
+              <li><img src="assets/medal-huflit.svg" alt="HUFLIT" /></li>
+              <li><img src="assets/medal-colorme.svg" alt="ColorME" /></li>
+              <li><img src="assets/medal-coursera.svg" alt="Coursera" /></li>
+            </ul>
+          </div>
+          <div class="portrait">
+            <img class="portrait__dots" src="assets/dot-grid.svg" alt="" />
+            <div class="portrait__frame"><img src="assets/portrait.jpg" alt="Hồng Tâm" /></div>
+            <img class="portrait__pen" src="assets/badge-pen.svg" alt="" />
+            <img class="portrait__code" src="assets/badge-code.svg" alt="" />
+          </div>
+        </section>
+
+        <section class="journey">
+          <h2 data-i18n="journeyTitle">Hành trình của mình</h2>
+          <p class="journey__desc" data-i18n="journeyDesc">Mỗi chặng cho mình một cách nhìn mới về thiết kế.</p>
+          <ol>
+            <li class="stage">
+              <time datetime="2021-01">01 / 2021</time>
+              <div class="stage__track"></div>
+              <h3 data-i18n="stage1Role">Bắt đầu với thiết kế</h3>
+              <p class="stage__company">AMIT GROUP JSC</p>
+              <p data-i18n="stage1Desc">Thiết kế luồng thanh toán BuyMed để người dùng yên tâm trả tiền.</p>
+            </li>
+            <li class="stage">
+              <time datetime="2023-11">11 / 2023</time>
+              <div class="stage__track"></div>
+              <h3 data-i18n="stage2Role">Đi sâu vào sản phẩm</h3>
+              <p class="stage__company">Designveloper</p>
+              <p data-i18n="stage2Desc">Khảo sát 10 lập trình viên để chọn bố cục cho nền tảng tuyển dụng.</p>
+            </li>
+            <li class="stage">
+              <time datetime="2024-06">06 / 2024</time>
+              <div class="stage__track"></div>
+              <h3 data-i18n="stage3Role">Dẫn dắt đội nhóm</h3>
+              <p class="stage__company">Paydaes HRMS</p>
+              <p data-i18n="stage3Desc">Đặt quy tắc thiết kế và duyệt từng module cho đội có tối đa 5 designer.</p>
+            </li>
+            <li class="stage stage--current stage--last">
+              <time datetime="2025-10">10 / 2025</time>
+              <div class="stage__track"></div>
+              <h3 data-i18n="stage4Role">Bước vào mảng AI</h3>
+              <p class="stage__company">OceanLabs JSC</p>
+              <p data-i18n="stage4Desc">Thiết kế công cụ làm video AI, từ lúc nhập ý tưởng đến khi báo lỗi.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="guidelines">
+          <div class="guidelines__intro">
+            <h2 data-i18n="workTitle">Cách mình làm việc</h2>
+            <p data-i18n="workDesc">Ba nguyên tắc mình theo, kèm ví dụ từ dự án thật.</p>
+          </div>
+          <ul>
+            <li>
+              <h3 data-i18n="rule1Title">Hỏi lại những luồng tốn công</h3>
+              <p data-i18n="rule1Desc">Phiếu lương Paydaes bớt 40% số bước sau khi mình thuyết phục khách đổi kéo thả sang chọn nhiều.</p>
+            </li>
+            <li>
+              <h3 data-i18n="rule2Title">Chứng minh bằng con số</h3>
+              <p data-i18n="rule2Desc">Số liệu giúp mình chốt thiết kế. Ở phần phiếu lương, số request giảm từ 5 xuống còn 1.</p>
+            </li>
+            <li>
+              <h3 data-i18n="rule3Title">Giữ hệ thống nhất quán</h3>
+              <p data-i18n="rule3Desc">Sửa một chỗ trong design system là cả 124 module cùng cập nhật.</p>
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="footer" id="contact">
+        <div class="footer__main">
+          <div class="footer__intro">
+            <span class="logo" role="img" aria-label="TM Studio">
+              <img src="assets/monogram-brand.svg" alt="" /><img src="assets/wordmark-studio.svg" alt="" />
+            </span>
+            <h2 data-i18n="footerTitle">Ngồi xuống, kể mình nghe ý tưởng của bạn</h2>
+            <p data-i18n="footerDesc">Mình sẽ bắt đầu bằng câu hỏi: nó giải quyết chuyện gì, và cho ai?</p>
+          </div>
+          <div class="footer__columns">
+            <section>
+              <h3 data-i18n="pages">Trang</h3>
+              <a href="./" data-i18n="about">Giới thiệu</a>
+              <span aria-disabled="true" data-i18n="projects">Dự án</span>
+              <span aria-disabled="true" data-i18n="blog">Blog</span>
+            </section>
+            <section>
+              <h3 data-i18n="projects">Dự án</h3>
+              <span aria-disabled="true">Perfima</span>
+              <span aria-disabled="true">XPlore</span>
+              <span aria-disabled="true">Yarniez</span>
+            </section>
+            <section>
+              <h3 data-i18n="contact">Liên hệ</h3>
+              <a data-contact="email" data-i18n="emailMe">Gửi email cho mình</a>
+              <span aria-disabled="true" data-i18n="resume">Lý lịch</span>
+            </section>
+            <section>
+              <h3 data-i18n="social">Mạng xã hội</h3>
+              <div class="footer__social">
+                <a class="button button--neutral button--lg button--icon" data-contact="linkedin" aria-label="LinkedIn"><img src="assets/icon-linkedin.svg" alt="" /></a>
+                <a class="button button--neutral button--lg button--icon" data-contact="instagram" aria-label="Instagram"><img src="assets/icon-instagram.svg" alt="" /></a>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <p data-i18n="copyright">© 2026 TM Studio. Thiết kế và xây dựng bởi mình.</p>
+          <button type="button" class="button button--neutral button--lg button--icon" id="back-to-top" data-i18n-label="backToTop" aria-label="Lên đầu trang"><img src="assets/icon-arrow-up.svg" alt="" /></button>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
