@@ -32,8 +32,8 @@ const all = (selector) => [...document.querySelectorAll(selector)]
 /** Bỏ qua khác biệt chữ hoa, kiểu dấu nháy và khoảng trắng khi tìm cụm Highlight. Giữ nguyên số ký tự. Giống js/cms.js. */
 const plain = (text) => text.normalize('NFC').replace(/[‘’]/g, "'").replace(/\s/g, ' ').toLowerCase()
 
-/** Hiện chữ dần từng ký tự, từ trái sang phải. Cụm `mark` trong câu được gạch chân theo kiểu của `className`. */
-function reveal(el, text, mark = '', className = 'marked') {
+/** Hiện chữ dần từng ký tự, từ trái sang phải. Cụm `mark` trong câu được gạch chân bằng nét cọ. */
+function reveal(el, text, mark = '') {
   text = text.normalize('NFC')
   mark = mark.normalize('NFC').trim()
   const chars = [...text]
@@ -47,7 +47,7 @@ function reveal(el, text, mark = '', className = 'marked') {
   shown.className = 'reveal'
   shown.ariaHidden = 'true'
   const marked = document.createElement('span')
-  marked.className = className
+  marked.className = 'brushed'
   marked.style.animationDelay = `${Math.round((to * REVEAL_MS) / chars.length)}ms`
   chars.forEach((char, i) => {
     const span = document.createElement('span')
@@ -79,7 +79,7 @@ function startHero(lang, index = 0) {
   })
   const current = document.createElement('span')
   heroTitle.replaceChildren(...sizers, current)
-  const show = () => reveal(current, titles[index].text, titles[index].mark, 'brushed')
+  const show = () => reveal(current, titles[index].text, titles[index].mark)
   index = Math.min(index, titles.length - 1)
   show()
   if (calm || titles.length === 1) return
