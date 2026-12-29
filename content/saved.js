@@ -43,7 +43,7 @@ window.ABOUT = {
           "vi": "Dự án",
           "en": "Projects"
         },
-        "link": ""
+        "link": "/projects"
       },
       "paper": {
         "label": {
