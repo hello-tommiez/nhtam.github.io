@@ -163,7 +163,26 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .upload__actions button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--background-inverse); color: var(--text-inverse); box-shadow: 0 2px 0 var(--border-input); }
 .upload__actions button:hover { background: var(--text-supporting); }
 
+/* Tab Cursor */
+.form__hint { margin-top: -8px; font-size: 12px; color: var(--text-supporting); }
+.cursor-pictures { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 24px; }
+.cursor-pictures .field__label { margin-bottom: 4px; }
+.cursor-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; }
+.cursor-row__point { display: grid; gap: 8px; align-content: start; }
+.upload--cursor { width: 130px; height: 136px; }
+.upload--cursor.upload--done { background: var(--background-section); }
+.upload--cursor > img { width: 56px; height: 56px; margin: 16px auto 0; object-fit: contain; }
+.upload--cursor .upload__button { padding: 8px; }
+.upload--cursor .upload__button strong { margin-top: 6px; }
+
 /* ===== Xem thử ===== */
+.cursor-stage { display: grid; grid-template-columns: 1fr 2fr; place-items: center; height: 200px; border-radius: var(--radius-control); background: var(--background-section); cursor: var(--cursor-default); }
+.cursor-stage > div { position: relative; }
+.cursor-stage img { display: block; width: 32px; height: 32px; object-fit: contain; }
+.cursor-stage > div + div { display: grid; justify-items: center; }
+.cursor-stage__button { padding: 6px 16px; border: 2px solid var(--background-inverse); border-radius: var(--radius-pill); background: var(--background-interactive); box-shadow: 0 4px 0 var(--background-inverse); font-weight: 600; font-size: 16px; cursor: var(--cursor-pointer); }
+.cursor-stage__button + img { position: relative; margin-top: -10px; pointer-events: none; }
+.cursor-stage .cursor-tip { position: static; margin-top: 4px; }
 /* Ẩn thanh cuộn, vì nó làm bản xem thử co giãn liên tục */
 .preview { position: sticky; top: 73px; max-height: calc(100vh - 105px); overflow-y: auto; scrollbar-width: none; }
 .preview h2 { font: 600 16px/1.5 var(--font-body); }
@@ -203,11 +222,14 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 @media (max-width: 800px) {
   .shell { display: block; }
   .sidebar { position: static; height: auto; padding: 16px; border-right: 0; border-bottom: 1px solid var(--border-container); }
-  .sidebar nav { display: none; }
+  .sidebar nav ul { display: flex; gap: 4px; margin: 0; }
+  .sidebar nav { display: flex; gap: 4px; margin-bottom: 16px; }
+  .sidebar nav :is(.divider, li:has([aria-disabled])) { display: none; }
   .sidebar .cms-logo { margin-bottom: 16px; }
   .topbar, .tabs { padding-inline: 16px; }
   .editor__body { padding: 16px; }
   .tabs { flex-wrap: wrap; gap: 0 16px; padding-bottom: 8px; }
   .about-top, .action-row { grid-template-columns: minmax(0, 1fr); }
-  .upload { width: 157px; }
+  .about-top .upload { width: 157px; }
+  .topbar h1 { font-size: 18px; }
 }

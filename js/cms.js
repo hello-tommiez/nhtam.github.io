@@ -1,6 +1,5 @@
-// CMS của trang About. Bản tiếng Việt là bản gốc; bản tiếng Anh do máy dịch nháp và chỉ lên website sau khi duyệt.
+// CMS của website: trang About và Site settings. Bản tiếng Việt là bản gốc; bản tiếng Anh do máy dịch nháp và chỉ lên website sau khi duyệt.
 const $ = (id) => document.getElementById(id)
-const MAX_IMAGE = 500 * 1024
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 
 /** Tạo phần tử: h('p', { className: 'note' }, 'chữ', phần tử con…) */
@@ -56,17 +55,29 @@ const toSave = (edit) =>
 let repo
 let edit
 let savedJson
-let newPortrait // { path, base64, url } khi vừa chọn ảnh mới
+const newImages = {} // ảnh vừa chọn, chưa có trên website: đường dẫn → { path, base64, url }
 let tab = 'hero'
 let titleShown = 0
+let tipShown = 'projects'
 const opened = new WeakSet() // các mục đang mở trong Journey và Guidelines
 const views = new WeakMap() // câu → hàm vẽ lại trạng thái của câu đó
+
+/** Địa chỉ xem được ngay trong CMS, kể cả ảnh chưa lưu. */
+const imageUrl = (image) => newImages[image]?.url ?? new URL(`../${image}`, location.href).href
 
 const isDirty = () => edit && JSON.stringify(toSave(edit)) !== savedJson
 
 /* ---------- Danh sách câu trong từng tab ---------- */
 const stageName = ({ role }) => role.en || role.vi || 'New journey'
 const ruleName = ({ title }) => title.en || title.vi || 'New guideline'
+
+// Tooltip nằm ở đâu trên website. Tên khóa khớp với CURSOR.tips trong js/cursor.js.
+const TIP_GROUPS = [
+  { name: 'Hero', tips: { projects: 'Laptop', resume: 'Paper', contact: 'Cup' } },
+  { name: 'Navigation', tips: { home: 'Logo', here: 'Current page', english: 'EN button', vietnamese: 'VN button', menu: 'Menu button' } },
+  { name: 'Footer', tips: { email: 'Email', linkedin: 'LinkedIn', instagram: 'Instagram', top: 'Back to top' } },
+  { name: 'Coming soon', tips: { soon: 'Links not ready yet' } },
+]
 
 const TABS = {
   hero: {
@@ -120,7 +131,19 @@ const TABS = {
     ],
     render: renderGuidelines,
   },
+  cursor: {
+    label: 'Cursor',
+    heading: 'Cursor',
+    texts: ({ cursor }) =>
+      TIP_GROUPS.flatMap((item) => Object.entries(item.tips).map(([key, name]) => ({ name: `${item.name} · ${name}`, text: cursor.tips[key], item }))),
+    render: renderCursor,
+  },
 }
+const PAGES = {
+  about: { title: 'About', tabs: ['hero', 'about', 'journey', 'guidelines'] },
+  settings: { title: 'Site settings', tabs: ['cursor'] },
+}
+const pageOf = (key) => Object.keys(PAGES).find((name) => PAGES[name].tabs.includes(key))
 const pendingIn = (key) => TABS[key].texts(edit).filter(({ text }) => needsReview(text))
 
 /* ---------- Dịch tự động: dùng bộ dịch có sẵn trong Chrome, chạy ngay trên máy ---------- */
@@ -279,7 +302,7 @@ function removeItem(list, item, name) {
   })
 }
 
-/* ---------- Bốn tab ---------- */
+/* ---------- Các tab ---------- */
 function renderHero({ hero }) {
   const shows = (i) => () => {
     titleShown = i
@@ -340,7 +363,14 @@ function renderAbout({ about }) {
     h(
       'div',
       { className: 'about-top' },
-      uploadTile(about),
+      uploadTile(about, 'portrait', {
+        name: 'Avatar',
+        path: 'assets/portrait',
+        size: '448 × 560',
+        types: IMAGE_TYPES,
+        wrongType: 'Use a JPG, PNG or WebP image.',
+        max: 500,
+      }),
       h('div', { className: 'about-top__texts' }, bilingual('Title', about.title, { long: true }), bilingual('Highlight', about.highlight)),
     ),
     bilingual('Intro', about.intro, { long: true }),
@@ -481,14 +511,96 @@ function renderGuidelines({ guidelines }) {
   ]
 }
 
-/* ---------- Ảnh chân dung ---------- */
-function uploadTile(about) {
-  const picker = h('input', { type: 'file', accept: Object.keys(IMAGE_TYPES).join(','), hidden: true, onchange: () => pick(picker.files[0]) })
+/** Hình con trỏ luôn được lưu thành 64 × 64, tức 32 × 32 trên màn hình nét gấp đôi. */
+function cursorPicture(img) {
+  const size = CURSOR_SIZE * 2
+  const canvas = h('canvas', { width: size, height: size })
+  const scale = size / Math.max(img.naturalWidth, img.naturalHeight)
+  canvas.getContext('2d').drawImage(img, 0, 0, img.naturalWidth * scale, img.naturalHeight * scale)
+  return canvas.toDataURL('image/png')
+}
+
+function renderCursor({ cursor }) {
+  const point = (item, axis) => {
+    const field = plainField(`Click point ${axis.toUpperCase()}`, item[axis], {
+      inputMode: 'numeric',
+      onchange: (input) => {
+        const value = input.value.trim()
+        const valid = /^\d+$/.test(value) && Number(value) < CURSOR_SIZE
+        input.setAttribute('aria-invalid', String(!valid))
+        if (valid) item[axis] = Number(value)
+        changed()
+      },
+    })
+    // Gõ dở hoặc sai thì trả về số hợp lệ gần nhất.
+    field.querySelector('input').addEventListener('blur', ({ target }) => {
+      target.value = item[axis]
+      target.setAttribute('aria-invalid', 'false')
+    })
+    return field
+  }
+  const picture = (kind, name) =>
+    h(
+      'div',
+      { role: 'group', ariaLabel: `${name} cursor` },
+      h('p', { className: 'field__label' }, name),
+      h(
+        'div',
+        { className: 'cursor-row' },
+        uploadTile(cursor[kind], 'image', {
+          name: `${name} cursor`,
+          path: `assets/cursor-${kind}@2x`,
+          size: '32 × 32',
+          types: { 'image/png': 'png' },
+          wrongType: 'PNG only.',
+          max: 100,
+          convert: cursorPicture,
+          className: 'upload--cursor',
+        }),
+        h('div', { className: 'cursor-row__point' }, point(cursor[kind], 'x'), point(cursor[kind], 'y')),
+      ),
+    )
+  return [
+    h('div', { className: 'cursor-pictures' }, picture('default', 'Default'), picture('pointer', 'Pointer')),
+    h('p', { className: 'form__hint' }, `Click point is measured in pixels, 0 to ${CURSOR_SIZE - 1}, from the top left corner of the 32 × 32 image.`),
+    divider('Tooltips'),
+    h(
+      'div',
+      { className: 'stack' },
+      ...TIP_GROUPS.map((group) => {
+        const tips = Object.entries(group.tips)
+        return accordion(
+          group,
+          () => [group.name, `${tips.length} tooltip${tips.length > 1 ? 's' : ''}`],
+          ...tips.map(([key, name]) =>
+            bilingual(name, cursor.tips[key], {
+              onfocus: () => {
+                tipShown = key
+                updatePreview()
+              },
+            }),
+          ),
+        )
+      }),
+    ),
+    h(
+      'div',
+      { className: 'form__foot' },
+      h('p', {}, 'Badge tooltips are edited in Certificates.'),
+      h('span', { className: 'link', ariaDisabled: 'true', title: 'Sắp có' }, 'Manage certificates'),
+    ),
+  ]
+}
+
+/* ---------- Khung tải ảnh ---------- */
+/** Ảnh nằm ở `target[key]`. `convert` vẽ lại ảnh trước khi lưu, `max` tính bằng KB. */
+function uploadTile(target, key, { name, path, size, types, wrongType, max, convert, className = '' }) {
+  const picker = h('input', { type: 'file', accept: Object.keys(types).join(','), hidden: true, onchange: () => pick(picker.files[0]) })
   const tile = h('div', { className: 'upload' })
   const root = h('div', { ariaLive: 'polite' }, tile, picker)
 
   function face(state, iconName, title, ...lines) {
-    tile.className = `upload upload--${state}`
+    tile.className = `upload upload--${state} ${className}`
     tile.replaceChildren(
       h('button', { type: 'button', className: 'upload__button', onclick: () => picker.click() },
         h('span', { className: 'upload__coin' }, icon(iconName)),
@@ -497,10 +609,10 @@ function uploadTile(about) {
     )
   }
   function draw() {
-    if (!about.portrait) return face('empty', 'upload', 'Avatar', '448 × 560', 'Max 500KB')
-    tile.className = 'upload upload--done'
+    if (!target[key]) return face('empty', 'upload', className ? 'Upload' : name, size, `Max ${max}KB`)
+    tile.className = `upload upload--done ${className}`
     tile.replaceChildren(
-      h('img', { src: newPortrait?.url ?? `../${about.portrait}`, alt: 'Avatar' }),
+      h('img', { src: imageUrl(target[key]), alt: name }),
       h('span', { className: 'upload__check' }, icon('check')),
       h('div', { className: 'upload__actions' },
         h('button', { type: 'button', ariaLabel: 'Replace image', onclick: () => picker.click() }, icon('refresh')),
@@ -508,32 +620,34 @@ function uploadTile(about) {
     )
   }
   function remove() {
-    const before = [about.portrait, newPortrait]
-    about.portrait = ''
-    newPortrait = null
+    const before = target[key]
+    target[key] = ''
     draw()
     changed()
-    toast('Removed the avatar', 'Undo', () => {
-      ;[about.portrait, newPortrait] = before
+    toast(`Removed ${name}`, 'Undo', () => {
+      target[key] = before
       renderTab()
     })
   }
   function pick(file) {
     picker.value = ''
     if (!file) return
-    if (!IMAGE_TYPES[file.type]) return face('error', 'image-off', 'Wrong file', 'Use a JPG, PNG or WebP image.')
-    if (file.size > MAX_IMAGE) return face('error', 'image-off', 'Too large', 'Max 500KB. Try a smaller image.')
+    if (!types[file.type]) return face('error', 'image-off', 'Wrong file', wrongType)
+    if (file.size > max * 1024) return face('error', 'image-off', 'Too large', `Max ${max}KB. Try a smaller image.`)
     const reader = new FileReader()
     reader.onload = async () => {
+      let url = reader.result
       try {
-        await h('img', { src: reader.result }).decode()
+        const img = h('img', { src: url })
+        await img.decode()
+        if (convert) url = convert(img)
       } catch {
         return face('error', 'image-off', 'Can’t open it', 'Try another image.')
       }
-      const path = `assets/portrait.${IMAGE_TYPES[file.type]}`
-      newPortrait = { path, url: reader.result, base64: reader.result.split(',')[1] }
+      const file_ = `${path}.${types[file.type]}`
       // Số phiên bản ở cuối để trình duyệt của khách tải ảnh mới.
-      about.portrait = `${path}?v=${Date.now()}`
+      target[key] = `${file_}?v=${Date.now()}`
+      newImages[target[key]] = { path: file_, url, base64: url.split(',')[1] }
       draw()
       changed()
     }
@@ -588,20 +702,41 @@ function renderTab() {
 function openTab(key) {
   if (key !== tab) titleShown = 0
   tab = key
+  const page = pageOf(key)
+  if ($('tabs').dataset.page !== page) drawPage(page)
   renderTab()
 }
 
-for (const key of Object.keys(TABS)) {
-  const button = h('button', { type: 'button', id: `tab-${key}`, onclick: () => openTab(key) })
-  button.setAttribute('role', 'tab')
-  button.setAttribute('aria-controls', 'panel')
-  button.dataset.tab = key
-  $('tabs').append(button)
+/** Tên trang, menu và các tab của trang đang mở. */
+function drawPage(page) {
+  const { title, tabs } = PAGES[page]
+  $('tabs').dataset.page = page
+  $('page-title').textContent = title
+  document.title = `TM CMS · ${title}`
+  for (const link of document.querySelectorAll('.sidebar nav a')) link.ariaCurrent = link.hash === `#${page}` ? 'page' : null
+  $('tabs').replaceChildren(
+    ...tabs.map((key) => {
+      const button = h('button', { type: 'button', id: `tab-${key}`, onclick: () => openTab(key) })
+      button.setAttribute('role', 'tab')
+      button.setAttribute('aria-controls', 'panel')
+      button.dataset.tab = key
+      return button
+    }),
+  )
+  if (location.hash !== `#${page}`) history.replaceState(null, '', `#${page}`)
 }
+const pageInLink = () => PAGES[location.hash.slice(1)] ?? PAGES.about
+
+// Đổi trang bằng #about, #settings nên phần đang sửa vẫn còn nguyên.
+addEventListener('hashchange', () => {
+  if (!edit || pageInLink().tabs.includes(tab)) return
+  openTab(pageInLink().tabs[0])
+  scrollTo(0, 0)
+})
 $('tabs').addEventListener('keydown', ({ key }) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[key]
   if (!step) return
-  const keys = Object.keys(TABS)
+  const keys = PAGES[pageOf(tab)].tabs
   openTab(keys.at((keys.indexOf(tab) + step) % keys.length))
   $(`tab-${tab}`).focus()
 })
@@ -623,11 +758,29 @@ function fitPreview() {
   screen_.style.height = `${height * scale + 2}px`
 }
 
+/** Xem thử con trỏ: hai hình nằm yên để so, rê chuột vào khung thì thấy con trỏ thật. */
+function drawCursorStage({ default: arrow, pointer, tips }) {
+  const stage = $('cursor-stage')
+  setCursors(stage, { default: arrow, pointer }, imageUrl)
+  const picture = ({ image }) => (image ? h('img', { src: imageUrl(image), alt: '' }) : null)
+  const place = TIP_GROUPS.find((group) => group.tips[tipShown]).tips[tipShown]
+  const text = tips[tipShown][look.lang]
+  stage.replaceChildren(
+    h('div', {}, picture(arrow)),
+    h('div', {}, h('span', { className: 'cursor-stage__button' }, place), picture(pointer), text ? h('span', { className: 'cursor-tip is-shown' }, text) : null),
+  )
+}
+
 function updatePreview() {
+  const isCursor = tab === 'cursor'
+  $('cursor-stage').hidden = !isCursor
+  screen_.hidden = $('preview-device').hidden = isCursor
+  if (!edit) return
+  if (isCursor) return drawCursorStage(toPreview(edit).cursor)
   const show = frame.contentWindow?.previewAbout
-  if (!edit || !show) return
+  if (!show) return
   const draft = toPreview(edit)
-  if (newPortrait) draft.about.portrait = newPortrait.url
+  if (draft.about.portrait) draft.about.portrait = imageUrl(draft.about.portrait)
   // Tiêu đề trống không được vẽ, nên phải đếm lại vị trí.
   const title = draft.hero.titles.slice(0, titleShown).filter((text) => text[look.lang]).length
   show(draft, { lang: look.lang, section: tab, title })
@@ -708,11 +861,11 @@ async function save() {
   const content = toSave(edit)
   const json = JSON.stringify(content)
   const texts = Object.keys(TABS).flatMap((key) => TABS[key].texts(edit).map(({ text }) => ({ text, vi: text.vi, en: text.en, approved: !needsReview(text) })))
-  const image = newPortrait
+  const images = [edit.about.portrait, edit.cursor.default.image, edit.cursor.pointer.image].map((image) => newImages[image]).filter((image) => image && !image.saved)
   try {
-    await repo.save(content, image && !image.saved ? [image] : [])
+    await repo.save(content, images)
     savedJson = json
-    if (image) image.saved = true
+    for (const image of images) image.saved = true
     for (const { text, vi, en, approved } of texts) if (approved) text.live = { vi, en }
     toast('Saved. Your website updates in 1–2 minutes.')
   } catch (error) {
@@ -749,15 +902,15 @@ async function start(name, token) {
   repo = new Repo(name, token)
   const user = await repo.signIn()
   const content = await repo.load()
-  edit = toEdit(content)
+  edit = toEdit({ ...content, cursor: fillCursor(content.cursor) })
   savedJson = JSON.stringify(toSave(edit))
   const latest = [...edit.journey.stages].sort((a, b) => b.start.localeCompare(a.start))[0]
-  for (const item of [latest, edit.guidelines.rules[0]]) if (item) opened.add(item)
+  for (const item of [latest, edit.guidelines.rules[0], TIP_GROUPS[0]]) if (item) opened.add(item)
   $('account-photo').src = user.avatar_url
   $('account-name').textContent = `@${user.login}`
   $('login').hidden = true
   $('app').hidden = false
-  renderTab()
+  openTab(pageInLink().tabs[0])
   frame.src = '../index.html?preview'
 }
 

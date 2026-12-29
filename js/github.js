@@ -23,7 +23,7 @@ function parseContent(text) {
 }
 
 function printContent(content) {
-  return `// Nội dung trang About. Sửa trong CMS (/admin), không cần sửa tay file này.\nwindow.ABOUT = ${JSON.stringify(content, null, 2)}\n`
+  return `// Nội dung trang About, con trỏ và tooltip. Sửa trong CMS (/admin), không cần sửa tay file này.\nwindow.ABOUT = ${JSON.stringify(content, null, 2)}\n`
 }
 
 class Repo {
@@ -107,7 +107,7 @@ class Repo {
     })
     const commit = await this.repo('/git/commits', {
       method: 'POST',
-      body: { message: 'CMS: update About page', tree: tree.sha, parents: [head] },
+      body: { message: 'CMS: update website content', tree: tree.sha, parents: [head] },
     })
     try {
       await this.repo(`/git/refs/heads/${this.branch}`, { method: 'PATCH', body: { sha: commit.sha, force: false } })

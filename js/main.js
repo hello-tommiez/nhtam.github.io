@@ -22,40 +22,6 @@ const VI = {
   backToTop: 'Lên đầu trang',
 }
 
-// Chữ trong tooltip của con trỏ, nối với index.html bằng data-tip.
-const TIPS = {
-  en: {
-    soon: 'Coming soon',
-    home: 'Go to home page',
-    here: 'You are here',
-    projects: 'See my projects',
-    resume: 'See my resume',
-    contact: 'See contact info',
-    email: 'Write me an email',
-    linkedin: 'Open LinkedIn',
-    instagram: 'Open Instagram',
-    english: 'Read in English',
-    vietnamese: 'Đọc tiếng Việt',
-    menu: 'Open or close menu',
-    top: 'Back to top',
-  },
-  vi: {
-    soon: 'Sắp có',
-    home: 'Về trang chủ',
-    here: 'Bạn đang ở đây',
-    projects: 'Xem dự án',
-    resume: 'Xem lý lịch',
-    contact: 'Xem cách liên hệ',
-    email: 'Viết email cho mình',
-    linkedin: 'Mở LinkedIn',
-    instagram: 'Mở Instagram',
-    english: 'Read in English',
-    vietnamese: 'Đọc tiếng Việt',
-    menu: 'Mở hoặc đóng menu',
-    top: 'Lên đầu trang',
-  },
-}
-
 const REVEAL_MS = 1200
 const TITLE_MS = 4000
 // CMS mở trang này với ?preview để xem thử từng phần, không chạy hiệu ứng.
@@ -119,6 +85,7 @@ const tip = document.createElement('div')
 tip.className = 'cursor-tip'
 tip.ariaHidden = 'true'
 document.body.append(tip)
+let { tips } = CURSOR
 
 function hideTip() {
   tip.classList.remove('is-shown')
@@ -127,7 +94,8 @@ function hideTip() {
 /** Đặt tooltip dưới bàn tay; sát mép màn hình thì đẩy vào trong hoặc lật lên trên. */
 function showTip(action, x, y) {
   const { lang } = document.documentElement
-  tip.textContent = action.dataset[`tip${lang === 'vi' ? 'Vi' : 'En'}`] ?? TIPS[lang][action.dataset.tip]
+  tip.textContent = action.dataset[`tip${lang === 'vi' ? 'Vi' : 'En'}`] ?? tips[action.dataset.tip][lang]
+  if (!tip.textContent) return hideTip()
   const left = Math.max(8, Math.min(x - 12, document.documentElement.clientWidth - tip.offsetWidth - 8))
   const below = y + 33
   const top = below + tip.offsetHeight + 8 > innerHeight ? y - tip.offsetHeight - 11 : below
@@ -276,6 +244,10 @@ function rule({ title, desc }, lang) {
 }
 
 function renderContent(lang) {
+  const cursor = fillCursor(content.cursor)
+  tips = cursor.tips
+  setCursors(document.documentElement, cursor, (image) => new URL(image, document.baseURI).href)
+
   for (const el of all('[data-text]')) {
     const [section, key] = el.dataset.text.split('.')
     const text = content[section][key][lang]
@@ -323,7 +295,7 @@ function setLang(lang, title) {
   }
   for (const el of all('[data-i18n-label]')) el.ariaLabel = strings[el.dataset.i18nLabel]
   renderContent(lang)
-  for (const el of all('[aria-disabled]')) el.ariaDescription = TIPS[lang].soon
+  for (const el of all('[aria-disabled]')) el.ariaDescription = tips.soon[lang]
   for (const button of all('[data-lang]')) button.ariaPressed = String(button.dataset.lang === lang)
   startHero(lang, title)
   hideTip()

@@ -25,21 +25,21 @@ window.ABOUT = {
           "vi": "Dự án",
           "en": "Projects"
         },
-        "link": "/projects"
+        "link": ""
       },
       "paper": {
         "label": {
           "vi": "Lý lịch",
           "en": "Resume"
         },
-        "link": "/documents"
+        "link": ""
       },
       "cup": {
         "label": {
           "vi": "Liên hệ",
           "en": "Contact"
         },
-        "link": "/contact"
+        "link": "#contact"
       }
     }
   },
@@ -50,8 +50,8 @@ window.ABOUT = {
       "en": "I studied software, then chose design"
     },
     "highlight": {
-      "vi": "chọn thiết kế",
-      "en": "Chose design"
+      "vi": "",
+      "en": ""
     },
     "intro": {
       "vi": "Mình học Kỹ thuật phần mềm tại HUFLIT và làm thiết kế từ năm 2021.",
@@ -104,7 +104,7 @@ window.ABOUT = {
           "vi": "Coursera",
           "en": "Coursera"
         },
-        "show": false
+        "show": true
       }
     ]
   },

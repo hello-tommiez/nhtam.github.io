@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Grandstander:ital,wght@0,400;0,600;1,400&display=swap" />
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/cms.css" />
+    <script src="../js/cursor.js" defer></script>
     <script src="../js/github.js" defer></script>
     <script src="../js/cms.js" defer></script>
   </head>
@@ -49,7 +50,7 @@
         <nav aria-label="CMS">
           <p class="divider">Page</p>
           <ul>
-            <li><a href="./" aria-current="page">About<small>Giới thiệu</small></a></li>
+            <li><a href="#about">About<small>Giới thiệu</small></a></li>
             <li><span aria-disabled="true" title="Sắp có">Projects<small>Dự án</small></span></li>
             <li><span aria-disabled="true" title="Sắp có">Blogs<small>Bài viết</small></span></li>
             <li><span aria-disabled="true" title="Sắp có">Contact<small>Liên hệ</small></span></li>
@@ -58,7 +59,7 @@
           <ul>
             <li><span aria-disabled="true" title="Sắp có">Show Case<small>Case studies</small></span></li>
             <li><span aria-disabled="true" title="Sắp có">Certificates<small>Chứng chỉ</small></span></li>
-            <li><span aria-disabled="true" title="Sắp có">Site settings<small>Cài đặt hệ thống</small></span></li>
+            <li><a href="#settings">Site settings<small>Cài đặt hệ thống</small></a></li>
           </ul>
         </nav>
         <footer class="account">
@@ -71,12 +72,12 @@
 
       <main class="editor">
         <header class="topbar">
-          <h1>About</h1>
+          <h1 id="page-title">About</h1>
           <a class="button button--neutral" href="../" target="_blank">View page</a>
           <button type="button" class="button button--brand" id="save">Save Changes</button>
         </header>
         <div class="tabs">
-          <div class="tabs__list" id="tabs" role="tablist" aria-label="About"></div>
+          <div class="tabs__list" id="tabs" role="tablist" aria-labelledby="page-title"></div>
           <span id="page-status" aria-live="polite"></span>
         </div>
         <div class="editor__body">
@@ -93,6 +94,7 @@
                 <button type="button" value="vi" aria-pressed="false">VN</button>
               </div>
             </div>
+            <div class="cursor-stage" id="cursor-stage" hidden></div>
             <div class="preview__screen" id="preview-screen"><iframe id="preview-frame" title="Preview" tabindex="-1" scrolling="no"></iframe></div>
           </section>
         </div>
