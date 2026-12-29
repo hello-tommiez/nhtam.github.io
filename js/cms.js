@@ -758,6 +758,9 @@ function fitPreview() {
   screen_.style.height = `${height * scale + 2}px`
 }
 
+/** CMS dùng cùng con trỏ với website, theo bản đã lưu. */
+const useSavedCursors = () => setCursors(document.documentElement, edit.cursor, imageUrl)
+
 /** Xem thử con trỏ: hai hình nằm yên để so, rê chuột vào khung thì thấy con trỏ thật. */
 function drawCursorStage({ default: arrow, pointer, tips }) {
   const stage = $('cursor-stage')
@@ -865,6 +868,7 @@ async function save() {
   try {
     await repo.save(content, images)
     savedJson = json
+    useSavedCursors()
     for (const image of images) image.saved = true
     for (const { text, vi, en, approved } of texts) if (approved) text.live = { vi, en }
     toast('Saved. Your website updates in 1–2 minutes.')
@@ -904,6 +908,7 @@ async function start(name, token) {
   const content = await repo.load()
   edit = toEdit({ ...content, cursor: fillCursor(content.cursor) })
   savedJson = JSON.stringify(toSave(edit))
+  useSavedCursors()
   const latest = [...edit.journey.stages].sort((a, b) => b.start.localeCompare(a.start))[0]
   for (const item of [latest, edit.guidelines.rules[0], TIP_GROUPS[0]]) if (item) opened.add(item)
   $('account-photo').src = user.avatar_url
