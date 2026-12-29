@@ -25,21 +25,21 @@ window.ABOUT = {
           "vi": "Dự án",
           "en": "Projects"
         },
-        "link": ""
+        "link": "/projects"
       },
       "paper": {
         "label": {
           "vi": "Lý lịch",
           "en": "Resume"
         },
-        "link": ""
+        "link": "/documents"
       },
       "cup": {
         "label": {
           "vi": "Liên hệ",
           "en": "Contact"
         },
-        "link": "#contact"
+        "link": "/contact"
       }
     }
   },
