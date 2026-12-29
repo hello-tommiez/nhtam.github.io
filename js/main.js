@@ -5,20 +5,8 @@ const CONTACT = {
   instagram: '',
 }
 
-const HERO_TITLES = {
-  vi: [
-    'Ý tưởng của bạn giải quyết chuyện gì, cho ai?',
-    'Mình gỡ rối vấn đề trước, rồi mới vẽ giao diện',
-    'Ra mắt rồi, mình vẫn xem mọi người dùng ra sao',
-  ],
-  en: [
-    'What does your idea solve, and who is it for?',
-    'I untangle the problem first, then draw the interface',
-    'After launch, I keep learning from how people use it',
-  ],
-}
-
-// Chữ tiếng Anh lấy thẳng từ index.html.
+// Chữ của menu và footer. Bản tiếng Anh lấy thẳng từ index.html.
+// Nội dung 4 phần chính nằm trong content/about.js.
 const VI = {
   about: 'Giới thiệu',
   projects: 'Dự án',
@@ -26,30 +14,6 @@ const VI = {
   contact: 'Liên hệ',
   resume: 'Lý lịch',
   emailMe: 'Gửi email cho mình',
-  heroDesc: 'Mình là Hồng Tâm, Product Designer. Đây là cách mình nghĩ trước, trong và sau mỗi bản thiết kế.',
-  aboutTitle: 'Mình học phần mềm, rồi chọn thiết kế',
-  aboutIntro: 'Mình học Kỹ thuật phần mềm tại HUFLIT và làm thiết kế từ năm 2021.',
-  aboutExperience: 'Mình từng làm luồng thanh toán, nền tảng tuyển dụng và hệ thống nhân sự.',
-  aboutNow: 'Hiện ở OceanLabs, mình giúp người không biết dựng phim làm video bằng AI.',
-  certificates: 'Học vấn & Chứng chỉ',
-  journeyTitle: 'Hành trình của mình',
-  journeyDesc: 'Mỗi chặng cho mình một cách nhìn mới về thiết kế.',
-  stage1Role: 'Bắt đầu với thiết kế',
-  stage1Desc: 'Thiết kế luồng thanh toán BuyMed để người dùng yên tâm trả tiền.',
-  stage2Role: 'Đi sâu vào sản phẩm',
-  stage2Desc: 'Khảo sát 10 lập trình viên để chọn bố cục cho nền tảng tuyển dụng.',
-  stage3Role: 'Dẫn dắt đội nhóm',
-  stage3Desc: 'Đặt quy tắc thiết kế và duyệt từng module cho đội có tối đa 5 designer.',
-  stage4Role: 'Bước vào mảng AI',
-  stage4Desc: 'Thiết kế công cụ làm video AI, từ lúc nhập ý tưởng đến khi báo lỗi.',
-  workTitle: 'Cách mình làm việc',
-  workDesc: 'Ba nguyên tắc mình theo, kèm ví dụ từ dự án thật.',
-  rule1Title: 'Hỏi lại những luồng tốn công',
-  rule1Desc: 'Phiếu lương Paydaes bớt 40% số bước sau khi mình thuyết phục khách đổi kéo thả sang chọn nhiều.',
-  rule2Title: 'Chứng minh bằng con số',
-  rule2Desc: 'Số liệu giúp mình chốt thiết kế. Ở phần phiếu lương, số request giảm từ 5 xuống còn 1.',
-  rule3Title: 'Giữ hệ thống nhất quán',
-  rule3Desc: 'Sửa một chỗ trong design system là cả 124 module cùng cập nhật.',
   footerTitle: 'Ngồi xuống, kể mình nghe ý tưởng của bạn',
   footerDesc: 'Mình sẽ bắt đầu bằng câu hỏi: nó giải quyết chuyện gì, và cho ai?',
   pages: 'Trang',
@@ -64,6 +28,8 @@ const TIPS = {
     soon: 'Coming soon',
     home: 'Go to home page',
     here: 'You are here',
+    projects: 'See my projects',
+    resume: 'See my resume',
     contact: 'See contact info',
     email: 'Write me an email',
     linkedin: 'Open LinkedIn',
@@ -72,14 +38,13 @@ const TIPS = {
     vietnamese: 'Đọc tiếng Việt',
     menu: 'Open or close menu',
     top: 'Back to top',
-    huflit: 'Software Engineering, HUFLIT',
-    colorme: 'ColorME',
-    coursera: 'Coursera',
   },
   vi: {
     soon: 'Sắp có',
     home: 'Về trang chủ',
     here: 'Bạn đang ở đây',
+    projects: 'Xem dự án',
+    resume: 'Xem lý lịch',
     contact: 'Xem cách liên hệ',
     email: 'Viết email cho mình',
     linkedin: 'Mở LinkedIn',
@@ -88,20 +53,24 @@ const TIPS = {
     vietnamese: 'Đọc tiếng Việt',
     menu: 'Mở hoặc đóng menu',
     top: 'Lên đầu trang',
-    huflit: 'Kỹ thuật phần mềm, HUFLIT',
-    colorme: 'ColorME',
-    coursera: 'Coursera',
   },
 }
 
 const REVEAL_MS = 1200
 const TITLE_MS = 4000
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+// CMS mở trang này với ?preview để xem thử từng phần, không chạy hiệu ứng.
+const preview = new URLSearchParams(location.search).has('preview')
+const calm = preview || matchMedia('(prefers-reduced-motion: reduce)').matches
 const all = (selector) => [...document.querySelectorAll(selector)]
 
-/** Hiện chữ dần từng ký tự, từ trái sang phải. */
-function reveal(el, text) {
-  const chars = [...text.normalize('NFC')]
+/** Hiện chữ dần từng ký tự, từ trái sang phải. Cụm `mark` trong câu được gạch chân. */
+function reveal(el, text, mark = '') {
+  text = text.normalize('NFC')
+  mark = mark.normalize('NFC')
+  const chars = [...text]
+  const at = mark ? text.toLowerCase().indexOf(mark.toLowerCase()) : -1
+  const from = at < 0 ? -1 : [...text.slice(0, at)].length
+  const to = from + [...mark].length
   const spoken = document.createElement('span')
   spoken.className = 'visually-hidden'
   spoken.textContent = text
@@ -111,6 +80,7 @@ function reveal(el, text) {
   chars.forEach((char, i) => {
     const span = document.createElement('span')
     span.textContent = char
+    if (at >= 0 && i >= from && i < to) span.className = 'marked'
     span.style.animationDelay = `${Math.round((i * REVEAL_MS) / chars.length)}ms`
     shown.append(span)
   })
@@ -121,9 +91,10 @@ function reveal(el, text) {
 const heroTitle = document.getElementById('hero-title')
 let titleTimer
 
-function startHero(lang) {
+function startHero(lang, index = 0) {
   clearInterval(titleTimer)
-  const titles = HERO_TITLES[lang]
+  const titles = content.hero.titles.map((title) => title[lang]).filter(Boolean)
+  if (!titles.length) return heroTitle.replaceChildren()
   // Mọi tiêu đề nằm chung một ô, câu dài nhất giữ chiều cao nên trang không bị nhảy.
   const sizers = titles.map((title) => {
     const span = document.createElement('span')
@@ -134,9 +105,9 @@ function startHero(lang) {
   })
   const current = document.createElement('span')
   heroTitle.replaceChildren(...sizers, current)
-  let index = 0
-  reveal(current, titles[0])
-  if (calm) return
+  index = Math.min(index, titles.length - 1)
+  reveal(current, titles[index])
+  if (calm || titles.length === 1) return
   titleTimer = setInterval(() => {
     index = (index + 1) % titles.length
     reveal(current, titles[index])
@@ -155,7 +126,8 @@ function hideTip() {
 
 /** Đặt tooltip dưới bàn tay; sát mép màn hình thì đẩy vào trong hoặc lật lên trên. */
 function showTip(action, x, y) {
-  tip.textContent = TIPS[document.documentElement.lang][action.dataset.tip]
+  const { lang } = document.documentElement
+  tip.textContent = action.dataset[`tip${lang === 'vi' ? 'Vi' : 'En'}`] ?? TIPS[lang][action.dataset.tip]
   const left = Math.max(8, Math.min(x - 12, document.documentElement.clientWidth - tip.offsetWidth - 8))
   const below = y + 33
   const top = below + tip.offsetHeight + 8 > innerHeight ? y - tip.offsetHeight - 11 : below
@@ -239,23 +211,121 @@ if (!calm) {
   seen.observe(stages)
 }
 
+/* ---------- Nội dung từ CMS ---------- */
+let content
+
+function make(tag, className, text) {
+  const el = document.createElement(tag)
+  if (className) el.className = className
+  if (text) el.textContent = text
+  return el
+}
+
+/** Chỉ nhận link web, email, hoặc đường dẫn trong trang. "/projects" tính từ thư mục của trang này. */
+function safeLink(link) {
+  link = link.trim()
+  if (/^(https?:|mailto:)/i.test(link)) return link
+  if (/^[a-z][a-z\d+.-]*:|^[/\\]{2}/i.test(link)) return ''
+  return link.replace(/^\//, './')
+}
+
+const ACTION_TIPS = { laptop: 'projects', paper: 'resume', cup: 'contact' }
+
+/** Nút chưa có link thì hiện "Sắp có" và chưa bấm được. */
+function renderAction(el, lang) {
+  const { label, link } = content.hero.actions[el.dataset.action]
+  const href = safeLink(link)
+  el.firstElementChild.textContent = label[lang]
+  el.hidden = !label[lang]
+  el.dataset.tip = href ? ACTION_TIPS[el.dataset.action] : 'soon'
+  if (href) {
+    el.href = href
+    el.ariaDisabled = null
+    el.ariaDescription = null
+  } else {
+    el.removeAttribute('href')
+    el.ariaDisabled = 'true'
+  }
+}
+
+function badge({ image, alt, tip: name }) {
+  const item = make('li')
+  Object.assign(item.dataset, { tip: 'badge', tipVi: name.vi, tipEn: name.en })
+  const img = make('img')
+  img.src = image
+  img.alt = alt
+  item.append(img)
+  return item
+}
+
+function stage({ role, start, company, desc }, i, { lang, current, count }) {
+  const item = make('li', 'stage')
+  item.classList.toggle('stage--current', i === current)
+  item.classList.toggle('stage--last', i === count - 1)
+  item.style.setProperty('--at', i)
+  const time = make('time', '', start.split('-').reverse().join(' / '))
+  time.dateTime = start
+  item.append(time, make('div', 'stage__track'), make('h3', '', role[lang]), make('p', 'stage__company', company), make('p', '', desc[lang]))
+  return item
+}
+
+function rule({ title, desc }, lang) {
+  const item = make('li')
+  item.append(make('h3', '', title[lang]), make('p', '', desc[lang]))
+  return item
+}
+
+function renderContent(lang) {
+  for (const el of all('[data-text]')) {
+    const [section, key] = el.dataset.text.split('.')
+    const text = content[section][key][lang]
+    el.hidden = !text
+    if ('reveal' in el.dataset) reveal(el, text, content.about.highlight[lang])
+    else el.textContent = text
+  }
+  for (const el of all('[data-action]')) renderAction(el, lang)
+
+  const portrait = document.querySelector('.portrait')
+  const photo = portrait.querySelector('.portrait__frame img')
+  portrait.hidden = !content.about.portrait
+  if (content.about.portrait && photo.getAttribute('src') !== content.about.portrait) photo.src = content.about.portrait
+
+  const badges = content.about.certificates.filter((item) => item.show)
+  document.querySelector('.about__badges').replaceChildren(...badges.map(badge))
+  if (!badges.length) document.querySelector('[data-text="about.certTitle"]').hidden = true
+
+  // Mục mới chưa duyệt thì chưa có tên, nên chưa hiện trên website.
+  const shown = content.journey.stages.filter((item) => item.role[lang]).sort((a, b) => a.start.localeCompare(b.start))
+  const current = shown.findLastIndex((item) => item.current)
+  stages.replaceChildren(...shown.map((item, i) => stage(item, i, { lang, current, count: shown.length })))
+
+  const rules = content.guidelines.rules.filter((item) => item.title[lang])
+  document.querySelector('.guidelines ul').replaceChildren(...rules.map((item) => rule(item, lang)))
+}
+
+/** CMS gọi hàm này để vẽ bản đang sửa. */
+function previewAbout(draft, { lang, section, title }) {
+  content = draft
+  document.documentElement.dataset.preview = section
+  setLang(lang, title)
+}
+
 /* ---------- Ngôn ngữ ---------- */
 const EN = {}
 for (const el of all('[data-i18n]')) EN[el.dataset.i18n] = el.textContent
 for (const el of all('[data-i18n-label]')) EN[el.dataset.i18nLabel] = el.ariaLabel
 
-function setLang(lang) {
+function setLang(lang, title) {
   const strings = lang === 'en' ? EN : VI
   document.documentElement.lang = lang
   for (const el of all('[data-i18n]')) {
-    const text = strings[el.dataset.i18n]
-    if ('reveal' in el.dataset) reveal(el, text)
-    else el.textContent = text
+    el.textContent = strings[el.dataset.i18n]
   }
   for (const el of all('[data-i18n-label]')) el.ariaLabel = strings[el.dataset.i18nLabel]
+  renderContent(lang)
   for (const el of all('[aria-disabled]')) el.ariaDescription = TIPS[lang].soon
   for (const button of all('[data-lang]')) button.ariaPressed = String(button.dataset.lang === lang)
-  startHero(lang)
+  startHero(lang, title)
   hideTip()
 }
 
@@ -310,4 +380,9 @@ document.getElementById('back-to-top').addEventListener('click', () => {
   scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
 })
 
-setLang(savedLang())
+aboutReady.then(() => {
+  content ??= window.ABOUT
+  // Không tải được nội dung: giữ chữ tiếng Anh có sẵn trong index.html, ẩn nút đổi ngôn ngữ.
+  if (!content) document.querySelector('.segmented').hidden = true
+  else if (!preview) setLang(savedLang())
+})

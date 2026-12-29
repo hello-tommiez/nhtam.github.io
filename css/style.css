@@ -888,9 +888,6 @@ a:has(> .logo):hover {
 .stage {
   --run: 0.7s;
 }
-.stage:nth-child(2) { --at: 1; }
-.stage:nth-child(3) { --at: 2; }
-.stage:nth-child(4) { --at: 3; }
 .is-waiting .stage__track {
   clip-path: inset(0 100% 0 0);
 }
@@ -1114,3 +1111,23 @@ a:has(> .logo):hover {
 .navbar__toggle img { width: 16px; height: 16px; }
 .navbar__toggle .is-close, .navbar[data-open] .is-open { display: none; }
 .navbar[data-open] .is-close { display: block; }
+
+[hidden] { display: none !important; }
+
+/* Cụm từ gạch chân trong tiêu đề, nhập ở ô Highlight của CMS */
+.marked {
+  text-decoration: underline 0.1em var(--background-interactive);
+  text-underline-offset: 0.16em;
+  text-decoration-skip-ink: none;
+}
+
+/* CMS xem thử: chỉ hiện một phần, không chạy hiệu ứng */
+[data-preview] :is(.navbar, .footer, .cursor-tip),
+[data-preview='hero'] main > :not(.hero),
+[data-preview='about'] main > :not(.about),
+[data-preview='journey'] main > :not(.journey),
+[data-preview='guidelines'] main > :not(.guidelines) { display: none; }
+[data-preview] .page--full { min-height: 0; }
+[data-preview] *,
+[data-preview] ::before,
+[data-preview] ::after { animation: none !important; transition: none !important; }

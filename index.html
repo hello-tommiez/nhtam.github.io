@@ -10,10 +10,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Grandstander:wght@400;600&display=swap" />
     <link rel="stylesheet" href="css/style.css" />
+    <script>
+      // Số phút ở cuối link giúp trang luôn lấy bản mới sau khi lưu trong CMS.
+      window.aboutReady = new Promise((done) => {
+        const script = document.createElement('script')
+        script.src = `content/about.js?v=${Math.floor(Date.now() / 60000)}`
+        script.onload = script.onerror = done
+        document.head.append(script)
+      })
+    </script>
     <script src="js/main.js" defer></script>
   </head>
   <body>
-    <!-- Chữ tiếng Anh nằm ngay trong file này. Bản tiếng Việt nằm trong js/main.js, nối với nhau bằng data-i18n. -->
+    <!-- Nội dung 4 phần chính lấy từ content/about.js (sửa trong CMS), nối bằng data-text. Chữ có sẵn ở đây là bản dự phòng khi chưa tải được.
+         Menu và footer: tiếng Anh nằm trong file này, tiếng Việt nằm trong js/main.js, nối bằng data-i18n. -->
     <div class="page page--full">
       <header class="navbar">
         <a href="./" class="navbar__logo" data-tip="home">
@@ -41,9 +51,9 @@
 
       <main>
         <section class="hero">
-          <!-- Tiêu đề 2 và 3 nằm trong js/main.js, tự đổi sau mỗi 4 giây. -->
+          <!-- Các tiêu đề nằm trong content/about.js, tự đổi sau mỗi 4 giây. -->
           <h1 id="hero-title">What does your idea solve, and who is it for?</h1>
-          <p data-i18n="heroDesc">I’m Tommiez, a Product Designer. This is how I think before, during and after every design.</p>
+          <p data-text="hero.desc">I’m Tommiez, a Product Designer. This is how I think before, during and after every design.</p>
           <div class="hero__scene">
             <img class="hero__backdrop" src="assets/room-backdrop.svg" alt="" />
             <!-- Hình assets/desk-scene.svg đặt thẳng ở đây để js/main.js cử động được từng phần (data-move). -->
@@ -142,22 +152,22 @@
             <path d="M498.231 627.227C502.51 625.609 504.531 620.162 502.744 615.062C500.958 609.961 496.04 607.138 491.76 608.757C487.481 610.375 485.46 615.822 487.247 620.922C489.033 626.023 493.951 628.846 498.231 627.227Z" fill="white" />
             </g>
             </svg>
-            <a class="hotspot hotspot--laptop" aria-disabled="true" data-tip="soon"><span data-i18n="projects">Projects</span></a>
-            <a class="hotspot hotspot--paper" aria-disabled="true" data-tip="soon"><span data-i18n="resume">Resume</span></a>
-            <a class="hotspot hotspot--cup" href="#contact" data-tip="contact"><span data-i18n="contact">Contact</span></a>
+            <a class="hotspot hotspot--laptop" data-action="laptop" aria-disabled="true" data-tip="soon"><span>Projects</span></a>
+            <a class="hotspot hotspot--paper" data-action="paper" aria-disabled="true" data-tip="soon"><span>Resume</span></a>
+            <a class="hotspot hotspot--cup" data-action="cup" href="#contact" data-tip="contact"><span>Contact</span></a>
           </div>
         </section>
 
         <section class="about">
           <img class="about__corner" src="assets/corner.svg" alt="" />
           <div class="about__content">
-            <h2 data-i18n="aboutTitle" data-reveal>I studied software, then chose design</h2>
+            <h2 data-text="about.title" data-reveal>I studied software, then chose design</h2>
             <div class="about__text">
-              <p data-i18n="aboutIntro">I studied Software Engineering at HUFLIT and have been designing since 2021.</p>
-              <p data-i18n="aboutExperience">I’ve designed a payment flow, a hiring platform and an HR system.</p>
-              <p data-i18n="aboutNow">Now at OceanLabs, I help people with no editing skills make videos with AI.</p>
+              <p data-text="about.intro">I studied Software Engineering at HUFLIT and have been designing since 2021.</p>
+              <p data-text="about.experience">I’ve designed a payment flow, a hiring platform and an HR system.</p>
+              <p data-text="about.now">Now at OceanLabs, I help people with no editing skills make videos with AI.</p>
             </div>
-            <h3 data-i18n="certificates">Education &amp; Certificates</h3>
+            <h3 data-text="about.certTitle">Education &amp; Certificates</h3>
             <ul class="about__badges">
               <li data-tip="huflit"><img src="assets/medal-huflit.svg" alt="HUFLIT" /></li>
               <li data-tip="colorme"><img src="assets/medal-colorme.svg" alt="ColorME" /></li>
@@ -173,57 +183,57 @@
         </section>
 
         <section class="journey">
-          <h2 data-i18n="journeyTitle">My design journey</h2>
-          <p class="journey__desc" data-i18n="journeyDesc">Each stage gave me a new way of looking at design.</p>
+          <h2 data-text="journey.title">My design journey</h2>
+          <p class="journey__desc" data-text="journey.desc">Each stage gave me a new way of looking at design.</p>
           <ol>
             <li class="stage">
               <time datetime="2021-01">01 / 2021</time>
               <div class="stage__track"></div>
-              <h3 data-i18n="stage1Role">Starting in design</h3>
+              <h3>Starting in design</h3>
               <p class="stage__company">AMIT GROUP JSC</p>
-              <p data-i18n="stage1Desc">Designed BuyMed’s payment flow so people feel safe when they pay.</p>
+              <p>Designed BuyMed’s payment flow so people feel safe when they pay.</p>
             </li>
             <li class="stage">
               <time datetime="2023-11">11 / 2023</time>
               <div class="stage__track"></div>
-              <h3 data-i18n="stage2Role">Deeper into product</h3>
+              <h3>Deeper into product</h3>
               <p class="stage__company">Designveloper</p>
-              <p data-i18n="stage2Desc">Asked 10 developers how they work, then set the hiring platform’s layout.</p>
+              <p>Asked 10 developers how they work, then set the hiring platform’s layout.</p>
             </li>
             <li class="stage">
               <time datetime="2024-06">06 / 2024</time>
               <div class="stage__track"></div>
-              <h3 data-i18n="stage3Role">Leading a team</h3>
+              <h3>Leading a team</h3>
               <p class="stage__company">Paydaes HRMS</p>
-              <p data-i18n="stage3Desc">Set design rules and reviewed every module for a team of up to 5 designers.</p>
+              <p>Set design rules and reviewed every module for a team of up to 5 designers.</p>
             </li>
             <li class="stage stage--current stage--last">
               <time datetime="2025-10">10 / 2025</time>
               <div class="stage__track"></div>
-              <h3 data-i18n="stage4Role">Stepping into AI</h3>
+              <h3>Stepping into AI</h3>
               <p class="stage__company">OceanLabs JSC</p>
-              <p data-i18n="stage4Desc">Designing an AI video tool, from the first idea to the error messages.</p>
+              <p>Designing an AI video tool, from the first idea to the error messages.</p>
             </li>
           </ol>
         </section>
 
         <section class="guidelines">
           <div class="guidelines__intro">
-            <h2 data-i18n="workTitle">How I work</h2>
-            <p data-i18n="workDesc">Three rules I follow, with examples from real work.</p>
+            <h2 data-text="guidelines.title">How I work</h2>
+            <p data-text="guidelines.desc">Three rules I follow, with examples from real work.</p>
           </div>
           <ul>
             <li>
-              <h3 data-i18n="rule1Title">Challenge tedious flows</h3>
-              <p data-i18n="rule1Desc">Paydaes payslips take 40% fewer steps since I got the client to swap drag-and-drop for multi-select.</p>
+              <h3>Challenge tedious flows</h3>
+              <p>Paydaes payslips take 40% fewer steps since I got the client to swap drag-and-drop for multi-select.</p>
             </li>
             <li>
-              <h3 data-i18n="rule2Title">Back it with numbers</h3>
-              <p data-i18n="rule2Desc">Numbers help me settle design choices. On payslips, requests dropped from 5 to just 1.</p>
+              <h3>Back it with numbers</h3>
+              <p>Numbers help me settle design choices. On payslips, requests dropped from 5 to just 1.</p>
             </li>
             <li>
-              <h3 data-i18n="rule3Title">Keep systems consistent</h3>
-              <p data-i18n="rule3Desc">One change in the design system updates all 124 modules at once.</p>
+              <h3>Keep systems consistent</h3>
+              <p>One change in the design system updates all 124 modules at once.</p>
             </li>
           </ul>
         </section>

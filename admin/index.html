@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <!-- Trang này giữ token GitHub, nên chỉ được chạy code của chính website và chỉ được gọi tới GitHub. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: https://avatars.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; base-uri 'none'" />
+    <title>TM CMS · About</title>
+    <link rel="icon" href="../assets/monogram-brand.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Grandstander:ital,wght@0,400;0,600;1,400&display=swap" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/cms.css" />
+    <script src="../js/github.js" defer></script>
+    <script src="../js/cms.js" defer></script>
+  </head>
+  <body class="cms">
+    <main class="login" id="login" hidden>
+      <form class="card login__card" id="login-form">
+        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/monogram-brand.svg" alt="" /><img src="../assets/wordmark-cms.svg" alt="" /></span>
+        <h1>Sign in with GitHub</h1>
+        <label class="field">
+          <span class="field__label">Repository</span>
+          <input class="input" id="repo" name="username" autocomplete="username" placeholder="owner/repository" spellcheck="false" autocapitalize="none" required />
+        </label>
+        <label class="field">
+          <span class="field__label">Access token</span>
+          <input class="input" id="token" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…" required />
+        </label>
+        <p class="note note--danger" id="login-error" role="alert" hidden></p>
+        <button class="button button--brand" id="login-submit">Sign in</button>
+        <div class="login__help">
+          <p><a class="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Tạo token trên GitHub</a> với hai lựa chọn sau:</p>
+          <ul>
+            <li>Repository access: chỉ chọn repo của website này</li>
+            <li>Permissions: Contents, Read and write</li>
+          </ul>
+          <p>Token chỉ được giữ trong tab này và mất khi bạn đóng tab.</p>
+        </div>
+      </form>
+    </main>
+
+    <div class="shell" id="app" hidden>
+      <aside class="sidebar">
+        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/monogram-brand.svg" alt="" /><img src="../assets/wordmark-cms.svg" alt="" /></span>
+        <nav aria-label="CMS">
+          <p class="divider">Page</p>
+          <ul>
+            <li><a href="./" aria-current="page">About<small>Giới thiệu</small></a></li>
+            <li><span aria-disabled="true" title="Sắp có">Projects<small>Dự án</small></span></li>
+            <li><span aria-disabled="true" title="Sắp có">Blogs<small>Bài viết</small></span></li>
+            <li><span aria-disabled="true" title="Sắp có">Contact<small>Liên hệ</small></span></li>
+          </ul>
+          <p class="divider">System</p>
+          <ul>
+            <li><span aria-disabled="true" title="Sắp có">Show Case<small>Case studies</small></span></li>
+            <li><span aria-disabled="true" title="Sắp có">Certificates<small>Chứng chỉ</small></span></li>
+            <li><span aria-disabled="true" title="Sắp có">Site settings<small>Cài đặt hệ thống</small></span></li>
+          </ul>
+        </nav>
+        <footer class="account">
+          <img class="account__photo" id="account-photo" alt="" />
+          <p>GitHub<small id="account-name"></small></p>
+          <button type="button" class="link link--underline" id="logout">Đăng xuất</button>
+          <p class="account__note">Đợi 1–2 phút mỗi lần nhấn “Save Changes”</p>
+        </footer>
+      </aside>
+
+      <main class="editor">
+        <header class="topbar">
+          <h1>About</h1>
+          <a class="button button--neutral" href="../" target="_blank">View page</a>
+          <button type="button" class="button button--brand" id="save">Save Changes</button>
+        </header>
+        <div class="tabs">
+          <div class="tabs__list" id="tabs" role="tablist" aria-label="About"></div>
+          <span id="page-status" aria-live="polite"></span>
+        </div>
+        <div class="editor__body">
+          <section class="card form" id="panel" role="tabpanel"></section>
+          <section class="card preview" aria-labelledby="preview-title">
+            <h2 id="preview-title">Preview</h2>
+            <div class="preview__controls">
+              <div class="segmented" role="group" aria-label="Device" id="preview-device">
+                <button type="button" value="desktop" aria-pressed="true">Desktop</button>
+                <button type="button" value="mobile" aria-pressed="false">Mobile</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Preview language" id="preview-lang">
+                <button type="button" value="en" aria-pressed="true">EN</button>
+                <button type="button" value="vi" aria-pressed="false">VN</button>
+              </div>
+            </div>
+            <div class="preview__screen" id="preview-screen"><iframe id="preview-frame" title="Preview" tabindex="-1" scrolling="no"></iframe></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="dialog" id="review" aria-labelledby="review-title" aria-describedby="review-desc">
+      <header>
+        <span class="dialog__icon"><img src="../assets/cms-alert.svg" alt="" /></span>
+        <div>
+          <h2 id="review-title"></h2>
+          <p id="review-desc">If saved, the website keeps the previous version.</p>
+        </div>
+        <button type="button" id="review-close" aria-label="Close"><img src="../assets/cms-close.svg" alt="" /></button>
+      </header>
+      <ul id="review-list"></ul>
+      <footer>
+        <button type="button" class="box-button" id="review-save">Save changes</button>
+        <button type="button" class="box-button box-button--brand" id="review-open">Review</button>
+      </footer>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden><span></span><button type="button" class="link" hidden></button></div>
+  </body>
+</html>
