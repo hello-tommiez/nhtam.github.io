@@ -1,0 +1,45 @@
+/* Values from the Figma variables in "TM · Resume - Portfolio" (light mode). */
+:root {
+  --font-heading: 'Dela Gothic One', sans-serif;
+  --font-body: 'Grandstander Variable', cursive;
+
+  --brand-200: #feeba1;
+  --brand-600: #9a6d19;
+
+  --text-default: #2f2f2f;
+  --text-supporting: #464646;
+  --text-hint: #5e5e5e;
+  --text-disabled: #929292;
+  --text-inverse: #ffffff;
+  --text-on-interactive: #1a1a1a;
+  --text-link: #805610;
+  --text-success: #026b5b;
+  --text-warning: #a63910;
+  --text-info: #264fdc;
+  --text-danger: #b71c1c;
+
+  --background-canvas: #ffffff;
+  --background-section: #f8f8f8;
+  --background-inverse: #2f2f2f;
+  --background-neutral: #e6e6e6;
+  --background-selected: #fef6d3;
+  --background-interactive: #fdcb47;
+  --background-interactive-hover: #e2b038;
+  --background-interactive-active: #be8c27;
+  --background-success: #ddffe1;
+  --background-success-strong: #048665;
+  --background-warning: #fff5dd;
+  --background-info: #edf8ff;
+
+  --border-divider: #e6e6e6;
+  --border-container: #c9c9c9;
+  --border-input: #929292;
+  --border-interactive: #9a6d19;
+  --shadow-ambient: #1a1a1a29;
+
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-pill: 9999px;
+}

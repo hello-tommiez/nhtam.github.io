@@ -1,0 +1,102 @@
+.icon {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+}
+
+/* Button: a pill standing on a darker edge. Hover lifts it, press pushes it down. */
+.button {
+  --edge: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  background: var(--face);
+  color: var(--ink);
+  box-shadow: 0 var(--edge) 0 var(--edge-color);
+  transition: transform 0.12s, box-shadow 0.12s, background-color 0.12s;
+}
+.button--brand {
+  --face: var(--background-interactive);
+  --edge-color: var(--background-interactive-hover);
+  --ink: var(--text-on-interactive);
+}
+.button--neutral {
+  --face: var(--background-inverse);
+  --edge-color: #929292;
+  --ink: var(--text-inverse);
+}
+.button--sm {
+  --edge: 2px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.button--lg {
+  --edge: 4px;
+  height: 48px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+.button--icon {
+  padding: 0;
+  aspect-ratio: 1;
+}
+.button:hover:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(-2px);
+  box-shadow: 0 calc(var(--edge) + 2px) 0 var(--edge-color);
+}
+.button--brand:hover:not(:disabled) {
+  --face: var(--background-interactive-hover);
+  --edge-color: var(--background-interactive-active);
+}
+.button:active:not(:disabled, [aria-disabled='true']) {
+  transform: translateY(var(--edge));
+  box-shadow: none;
+}
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button-text {
+  flex: none;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 32px;
+  color: var(--text-link);
+}
+.button-text:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--background-section);
+  box-shadow: 0 2px 0 var(--shadow-ambient);
+}
+.segmented button {
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--text-disabled);
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--background-interactive);
+  box-shadow: 0 1px 0 var(--background-interactive-active);
+  color: var(--text-on-interactive);
+  font-weight: 600;
+}
+.segmented--dark {
+  background: var(--background-inverse);
+}

@@ -1,0 +1,147 @@
+.journey {
+  padding: 80px var(--gutter);
+  background: url('../assets/decor/journey-desktop.svg') center / 100% 100% no-repeat;
+  text-align: center;
+}
+.journey h2 {
+  font-size: 48px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+.journey__desc {
+  margin-top: 16px;
+  font-size: 18px;
+}
+.journey ol {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 40px;
+  text-align: left;
+}
+
+.stage {
+  --track: var(--background-neutral);
+  position: relative;
+}
+.stage--current {
+  --track: var(--background-interactive);
+}
+.stage time {
+  display: block;
+  font: 24px/1.3 var(--font-heading);
+  color: var(--text-disabled);
+}
+.stage--current time {
+  color: var(--text-default);
+}
+.stage__track {
+  position: relative;
+  height: 24px;
+  margin-block: 12px;
+  background: linear-gradient(var(--track) 0 0) center / 100% 6px no-repeat;
+}
+.stage__track::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--background-interactive);
+}
+/* Arrow head: work goes on. */
+.stage--current.stage--last .stage__track::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 0;
+  width: 12px;
+  height: 22px;
+  background: var(--track);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.stage--current.stage--last .stage__track {
+  background-size: calc(100% - 12px) 6px;
+  background-position: left center;
+}
+.stage h3 {
+  padding-inline: 24px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.stage p {
+  padding-inline: 24px 16px;
+  margin-top: 8px;
+  font-size: 18px;
+}
+.stage .stage__company {
+  font-weight: 600;
+}
+
+@container page (max-width: 1099px) and (min-width: 768px) {
+  .stage h3,
+  .stage p {
+    padding-inline: 0 16px;
+    font-size: 16px;
+  }
+}
+
+@container page (max-width: 767px) {
+  .journey {
+    padding: 56px 15px;
+    background-image: url('../assets/decor/journey-mobile.svg');
+  }
+  .journey h2 {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+  .journey__desc {
+    max-width: 290px;
+    margin: 16px auto 0;
+    font-size: 16px;
+  }
+  .journey ol {
+    display: block;
+  }
+  .stage {
+    padding: 0 0 20px 40px;
+  }
+  .stage time {
+    font-size: 20px;
+  }
+  .stage__track {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    height: auto;
+    margin: 0;
+    background: linear-gradient(var(--track) 0 0) center / 6px 100% no-repeat;
+  }
+  .stage--last {
+    padding-bottom: 8px;
+  }
+  .stage--current.stage--last .stage__track {
+    background-size: 6px calc(100% - 12px);
+    background-position: center top;
+  }
+  .stage--current.stage--last .stage__track::after {
+    top: auto;
+    right: 1px;
+    bottom: 0;
+    width: 22px;
+    height: 12px;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .stage h3,
+  .stage p {
+    margin-top: 6px;
+    padding: 0;
+    font-size: 16px;
+  }
+  .stage h3 {
+    font-size: 18px;
+  }
+}
