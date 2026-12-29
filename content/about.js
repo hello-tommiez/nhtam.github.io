@@ -1,4 +1,4 @@
-// Nội dung trang About. Sửa trong CMS (/admin), không cần sửa tay file này.
+// Nội dung trang About, con trỏ và tooltip. Sửa trong CMS (/admin), không cần sửa tay file này.
 window.ABOUT = {
   "hero": {
     "titles": [
@@ -39,7 +39,7 @@ window.ABOUT = {
           "vi": "Liên hệ",
           "en": "Contact"
         },
-        "link": "#contact"
+        "link": ""
       }
     }
   },
@@ -213,5 +213,71 @@ window.ABOUT = {
         }
       }
     ]
+  },
+  "cursor": {
+    "default": {
+      "image": "assets/cursor-default@2x.png",
+      "x": 3,
+      "y": 3
+    },
+    "pointer": {
+      "image": "assets/cursor-pointer@2x.png",
+      "x": 12,
+      "y": 3
+    },
+    "tips": {
+      "projects": {
+        "vi": "Xem dự án",
+        "en": "See my projects"
+      },
+      "resume": {
+        "vi": "Xem lý lịch",
+        "en": "See my resume"
+      },
+      "contact": {
+        "vi": "Xem cách liên hệ",
+        "en": "See contact info"
+      },
+      "home": {
+        "vi": "Về trang chủ",
+        "en": "Go to home page"
+      },
+      "here": {
+        "vi": "Bạn đang ở đây",
+        "en": "You are here"
+      },
+      "english": {
+        "vi": "Read in English",
+        "en": "Read in English"
+      },
+      "vietnamese": {
+        "vi": "Đọc tiếng Việt",
+        "en": "Đọc tiếng Việt"
+      },
+      "menu": {
+        "vi": "Mở hoặc đóng menu",
+        "en": "Open or close menu"
+      },
+      "email": {
+        "vi": "Viết email cho mình",
+        "en": "Write me an email"
+      },
+      "linkedin": {
+        "vi": "Mở LinkedIn",
+        "en": "Open LinkedIn"
+      },
+      "instagram": {
+        "vi": "Mở Instagram",
+        "en": "Open Instagram"
+      },
+      "top": {
+        "vi": "Lên đầu trang",
+        "en": "Back to top"
+      },
+      "soon": {
+        "vi": "Sắp có",
+        "en": "Coming soon"
+      }
+    }
   }
 }
