@@ -823,6 +823,7 @@ addEventListener('hashchange', () => {
   if (!edit || pageInLink().tabs.includes(tab)) return
   openTab(pageInLink().tabs[0])
   scrollTo(0, 0)
+  document.querySelector('.editor__body').scrollTop = 0
 })
 $('tabs').addEventListener('keydown', ({ key }) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[key]
