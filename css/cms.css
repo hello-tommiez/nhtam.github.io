@@ -7,9 +7,6 @@
 .cms :is(button, a, label):not([aria-disabled]) { cursor: var(--cursor-pointer); }
 .cms small { display: block; font-size: 12px; color: var(--text-supporting); }
 
-/* Thanh cuộn hiện ra không làm khung bị co lại */
-html { scrollbar-gutter: stable; }
-
 /* ===== Phần dùng chung ===== */
 .card {
   padding: 16px;
@@ -110,8 +107,10 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 }
 
 /* ===== Khung CMS ===== */
-.shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
-.sidebar { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; padding: 24px 16px; overflow-y: auto; border-right: 1px solid var(--border-container); background: var(--background-canvas); }
+/* Khung cao đúng bằng cửa sổ, chỉ phần dưới tab (.editor__body) cuộn */
+.shell { display: grid; grid-template: minmax(0, 1fr) / 260px minmax(0, 1fr); height: 100vh; height: 100dvh; }
+.editor { display: flex; flex-direction: column; min-height: 0; }
+.sidebar { display: flex; flex-direction: column; padding: 24px 16px; overflow-y: auto; border-right: 1px solid var(--border-container); background: var(--background-canvas); }
 .sidebar .cms-logo { flex: none; margin: 0 0 24px 8px; }
 .sidebar nav { flex: 1; }
 .sidebar nav ul { margin: 10px 0 32px; }
@@ -124,17 +123,17 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .account__photo { width: 32px; height: 32px; border: 1px solid var(--border-divider); border-radius: 50%; }
 .account__note { grid-column: 1 / -1; font-weight: 400; font-style: italic; font-size: 10px; color: var(--text-hint); }
 
-.topbar { display: flex; align-items: center; gap: 12px; height: 80px; padding: 0 32px; border-bottom: 1px solid var(--border-container); background: var(--background-canvas); }
+.topbar { flex: none; display: flex; align-items: center; gap: 12px; height: 80px; padding: 0 32px; border-bottom: 1px solid var(--border-container); background: var(--background-canvas); }
 .topbar h1 { flex: 1; font-size: 24px; line-height: 1.3; }
 
-.tabs { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px; border-bottom: 1px solid var(--border-divider); background: var(--background-canvas); }
+.tabs { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px; border-bottom: 1px solid var(--border-divider); background: var(--background-canvas); }
 .tabs__list { display: flex; gap: 4px; overflow-x: auto; }
 .tabs__list button { display: flex; flex: none; align-items: center; gap: 8px; height: 40px; padding: 0 12px; color: var(--text-supporting); }
 .tabs__list button:hover { color: var(--text-default); }
 .tabs__list button:focus-visible { outline-offset: -2px; }
 .tabs__list [aria-selected='true'] { box-shadow: inset 0 -2px 0 var(--background-interactive); font-weight: 600; color: var(--text-default); }
 
-.editor__body { display: grid; grid-template-columns: minmax(0, 632fr) minmax(0, 460fr); gap: 24px; align-items: start; max-width: 1440px; padding: 32px; }
+.editor__body { display: grid; grid-template-columns: minmax(0, 632fr) minmax(0, 460fr); gap: 24px; align-items: start; position: relative; flex: 1; min-height: 0; padding: 32px max(32px, 100% - 1408px) 32px 32px; overflow-y: auto; scrollbar-gutter: stable; }
 
 /* ===== Form ===== */
 .form { display: grid; gap: 16px; }
@@ -202,7 +201,7 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .cursor-stage__button + img { position: relative; margin-top: -10px; pointer-events: none; }
 .cursor-stage .cursor-tip { position: static; margin-top: 4px; }
 /* Ẩn thanh cuộn, vì nó làm bản xem thử co giãn liên tục */
-.preview { position: sticky; top: 73px; max-height: calc(100vh - 105px); overflow-y: auto; scrollbar-width: none; }
+.preview { position: sticky; top: 0; max-height: calc(100vh - 186px); overflow-y: auto; scrollbar-width: none; }
 .preview h2 { font: 600 16px/1.5 var(--font-body); }
 .preview__controls { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 20px; }
 .preview__screen { position: relative; min-height: 120px; overflow: hidden; border: 1px solid var(--border-container); border-radius: var(--radius-control); background: var(--background-section); }
@@ -238,15 +237,17 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
   .preview { position: static; max-height: none; }
 }
 @media (max-width: 800px) {
-  .shell { display: block; }
-  .sidebar { position: static; height: auto; padding: 16px; border-right: 0; border-bottom: 1px solid var(--border-container); }
+  /* Điện thoại: menu nằm trên cùng nên cả trang cuộn, tab dính lại ở trên */
+  .shell { display: block; height: auto; }
+  .editor { display: block; }
+  .sidebar { padding: 16px; border-right: 0; border-bottom: 1px solid var(--border-container); }
   .sidebar nav ul { display: flex; gap: 4px; margin: 0; }
   .sidebar nav { display: flex; gap: 4px; margin-bottom: 16px; }
   .sidebar nav :is(.divider, li:has([aria-disabled])) { display: none; }
   .sidebar .cms-logo { margin-bottom: 16px; }
   .topbar, .tabs { padding-inline: 16px; }
-  .editor__body { padding: 16px; }
-  .tabs { flex-wrap: wrap; gap: 0 16px; padding-bottom: 8px; }
+  .editor__body { padding: 16px; overflow: visible; }
+  .tabs { position: sticky; z-index: 2; top: 0; flex-wrap: wrap; gap: 0 16px; padding-bottom: 8px; }
   .about-top, .action-row { grid-template-columns: minmax(0, 1fr); }
   .about-top .upload { width: 157px; }
   .topbar h1 { font-size: 18px; }
