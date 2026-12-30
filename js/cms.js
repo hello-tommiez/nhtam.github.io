@@ -1,6 +1,5 @@
 // CMS của website: trang About và Site settings. Bản tiếng Việt là bản gốc; bản tiếng Anh do máy dịch nháp và chỉ lên website sau khi duyệt.
 const $ = (id) => document.getElementById(id)
-const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 
 /** Tạo phần tử: h('p', { className: 'note' }, 'chữ', phần tử con…) */
 function h(tag, props = {}, ...children) {
@@ -55,15 +54,13 @@ const toSave = (edit) =>
 let repo
 let edit
 let savedJson
-const newImages = {} // ảnh vừa chọn, chưa có trên website: đường dẫn → { path, base64, url }
 let tab = 'hero'
 let titleShown = 0
 let tipShown = 'projects'
 const opened = new WeakSet() // các mục đang mở trong Journey và Guidelines
 const views = new WeakMap() // câu → hàm vẽ lại trạng thái của câu đó
 
-/** Địa chỉ xem được ngay trong CMS, kể cả ảnh chưa lưu. */
-const imageUrl = (image) => newImages[image]?.url ?? new URL(`../${image}`, location.href).href
+const imageUrl = (image) => new URL(`../${image}`, location.href).href
 
 const isDirty = () => edit && JSON.stringify(toSave(edit)) !== savedJson
 
@@ -438,7 +435,7 @@ function renderAbout({ about }) {
     const row = h(
       'label',
       { className: 'certificate' },
-      h('img', { src: `../${item.image}`, alt: '' }),
+      h('img', { src: `../assets/illustrations/medal-${item.id}.svg`, alt: '' }),
       h('span', {}, h('strong', {}, item.name), h('small', {}, item.org)),
       toggle(item.name, item.show, (on) => {
         item.show = on
@@ -450,19 +447,8 @@ function renderAbout({ about }) {
     return row
   })
   return [
-    h(
-      'div',
-      { className: 'about-top' },
-      uploadTile(about, 'portrait', {
-        name: 'Avatar',
-        path: 'assets/portrait',
-        size: '448 × 560',
-        types: IMAGE_TYPES,
-        wrongType: 'Use a JPG, PNG or WebP image.',
-        max: 500,
-      }),
-      h('div', { className: 'about-top__texts' }, bilingual('Title', about.title, { long: true }), bilingual('Highlight', about.highlight, { title: about.title })),
-    ),
+    bilingual('Title', about.title, { long: true }),
+    bilingual('Highlight', about.highlight, { title: about.title }),
     bilingual('Intro', about.intro, { long: true }),
     bilingual('Experience', about.experience, { long: true }),
     bilingual('Now', about.now, { long: true }),
@@ -601,15 +587,6 @@ function renderGuidelines({ guidelines }) {
   ]
 }
 
-/** Hình con trỏ luôn được lưu thành 64 × 64, tức 32 × 32 trên màn hình nét gấp đôi. */
-function cursorPicture(img) {
-  const size = CURSOR_SIZE * 2
-  const canvas = h('canvas', { width: size, height: size })
-  const scale = size / Math.max(img.naturalWidth, img.naturalHeight)
-  canvas.getContext('2d').drawImage(img, 0, 0, img.naturalWidth * scale, img.naturalHeight * scale)
-  return canvas.toDataURL('image/png')
-}
-
 function renderCursor({ cursor }) {
   const point = (item, axis) => {
     const field = plainField(`Click point ${axis.toUpperCase()}`, item[axis], {
@@ -634,21 +611,7 @@ function renderCursor({ cursor }) {
       'div',
       { role: 'group', ariaLabel: `${name} cursor` },
       h('p', { className: 'field__label' }, name),
-      h(
-        'div',
-        { className: 'cursor-row' },
-        uploadTile(cursor[kind], 'image', {
-          name: `${name} cursor`,
-          path: `assets/cursor-${kind}@2x`,
-          size: '32 × 32',
-          types: { 'image/png': 'png' },
-          wrongType: 'PNG only.',
-          max: 100,
-          convert: cursorPicture,
-          className: 'upload--cursor',
-        }),
-        h('div', { className: 'cursor-row__point' }, point(cursor[kind], 'x'), point(cursor[kind], 'y')),
-      ),
+      h('div', { className: 'cursor-row' }, point(cursor[kind], 'x'), point(cursor[kind], 'y')),
     )
   return [
     h('div', { className: 'cursor-pictures' }, picture('default', 'Default'), picture('pointer', 'Pointer')),
@@ -680,82 +643,6 @@ function renderCursor({ cursor }) {
       h('span', { className: 'link', ariaDisabled: 'true', title: 'Sắp có' }, 'Manage certificates'),
     ),
   ]
-}
-
-/* ---------- Khung tải ảnh ---------- */
-/** Ảnh nằm ở `target[key]`. `convert` vẽ lại ảnh trước khi lưu, `max` tính bằng KB. */
-function uploadTile(target, key, { name, path, size, types, wrongType, max, convert, className = '' }) {
-  const picker = h('input', { type: 'file', accept: Object.keys(types).join(','), hidden: true, onchange: () => pick(picker.files[0]) })
-  const tile = h('div', { className: 'upload' })
-  const root = h('div', { ariaLive: 'polite' }, tile, picker)
-
-  function face(state, iconName, title, ...lines) {
-    tile.className = `upload upload--${state} ${className}`
-    tile.replaceChildren(
-      h('button', { type: 'button', className: 'upload__button', onclick: () => picker.click() },
-        h('span', { className: 'upload__coin' }, icon(iconName)),
-        h('strong', {}, title),
-        ...lines.map((line) => h('small', {}, line))),
-    )
-  }
-  function draw() {
-    if (!target[key]) return face('empty', 'upload', className ? 'Upload' : name, size, `Max ${max}KB`)
-    tile.className = `upload upload--done ${className}`
-    tile.replaceChildren(
-      h('img', { src: imageUrl(target[key]), alt: name }),
-      h('span', { className: 'upload__check' }, icon('check')),
-      h('div', { className: 'upload__actions' },
-        h('button', { type: 'button', ariaLabel: 'Replace image', onclick: () => picker.click() }, icon('refresh')),
-        h('button', { type: 'button', ariaLabel: 'Remove image', onclick: remove }, icon('trash'))),
-    )
-  }
-  function remove() {
-    const before = target[key]
-    target[key] = ''
-    draw()
-    changed()
-    toast(`Removed ${name}`, 'Undo', () => {
-      target[key] = before
-      renderTab()
-    })
-  }
-  function pick(file) {
-    picker.value = ''
-    if (!file) return
-    if (!types[file.type]) return face('error', 'image-off', 'Wrong file', wrongType)
-    if (file.size > max * 1024) return face('error', 'image-off', 'Too large', `Max ${max}KB. Try a smaller image.`)
-    const reader = new FileReader()
-    reader.onload = async () => {
-      let url = reader.result
-      try {
-        const img = h('img', { src: url })
-        await img.decode()
-        if (convert) url = convert(img)
-      } catch {
-        return face('error', 'image-off', 'Can’t open it', 'Try another image.')
-      }
-      const file_ = `${path}.${types[file.type]}`
-      // Số phiên bản ở cuối để trình duyệt của khách tải ảnh mới.
-      target[key] = `${file_}?v=${Date.now()}`
-      newImages[target[key]] = { path: file_, url, base64: url.split(',')[1] }
-      draw()
-      changed()
-    }
-    reader.readAsDataURL(file)
-  }
-
-  root.addEventListener('dragover', (event) => {
-    event.preventDefault()
-    tile.classList.add('is-over')
-  })
-  root.addEventListener('dragleave', () => tile.classList.remove('is-over'))
-  root.addEventListener('drop', (event) => {
-    event.preventDefault()
-    tile.classList.remove('is-over')
-    pick(event.dataTransfer.files[0])
-  })
-  draw()
-  return root
 }
 
 /* ---------- Tab, trạng thái chung ---------- */
@@ -875,7 +762,6 @@ function updatePreview() {
   const show = frame.contentWindow?.previewAbout
   if (!show) return
   const draft = toPreview(edit)
-  if (draft.about.portrait) draft.about.portrait = imageUrl(draft.about.portrait)
   // Tiêu đề trống không được vẽ, nên phải đếm lại vị trí.
   const title = draft.hero.titles.slice(0, titleShown).filter(({ text }) => text[look.lang]).length
   show(draft, { lang: look.lang, section: tab, title })
@@ -956,12 +842,10 @@ async function save() {
   const content = toSave(edit)
   const json = JSON.stringify(content)
   const texts = Object.keys(TABS).flatMap((key) => TABS[key].texts(edit).map(({ text }) => ({ text, vi: text.vi, en: text.en, approved: !needsReview(text) })))
-  const images = [edit.about.portrait, edit.cursor.default.image, edit.cursor.pointer.image].map((image) => newImages[image]).filter((image) => image && !image.saved)
   try {
-    await repo.save(content, images)
+    await repo.save(content)
     savedJson = json
     useSavedCursors()
-    for (const image of images) image.saved = true
     for (const { text, vi, en, approved } of texts) if (approved) text.live = { vi, en }
     const held = texts.filter(({ approved }) => !approved).length
     toast(held ? `Saved. ${held} ${held === 1 ? 'sentence is' : 'sentences are'} not on the website until you accept ${held === 1 ? 'it' : 'them'}.` : 'Saved. Your website updates in 1–2 minutes.')

@@ -46,8 +46,8 @@
   --radius-pill: 9999px;
 
   /* Figma "tm · item · cursor". Hai số cuối là điểm bấm. Sửa trong CMS thì js/cursor.js thay hai dòng này. */
-  --cursor-default: image-set(url('../assets/cursor-default@2x.png') 2x) 3 3, auto;
-  --cursor-pointer: image-set(url('../assets/cursor-pointer@2x.png') 2x) 12 3, pointer;
+  --cursor-default: image-set(url('../assets/icons/cursor-default@2x.png') 2x) 3 3, auto;
+  --cursor-pointer: image-set(url('../assets/icons/cursor-pointer@2x.png') 2x) 12 3, pointer;
 }
 
 *,
@@ -735,7 +735,7 @@ a:has(> .logo):hover {
 /* ===== journey ===== */
 .journey {
   padding: 80px var(--gutter);
-  background: url('../assets/journey-desktop.svg') center / 100% 100% no-repeat;
+  background: url('../assets/patterns/journey-desktop.svg') center / 100% 100% no-repeat;
   text-align: center;
 }
 .journey h2 {
@@ -828,7 +828,7 @@ a:has(> .logo):hover {
 @container page (max-width: 767px) {
   .journey {
     padding: 56px 15px;
-    background-image: url('../assets/journey-mobile.svg');
+    background-image: url('../assets/patterns/journey-mobile.svg');
   }
   .journey h2 {
     font-size: 32px;
@@ -1118,7 +1118,7 @@ a:has(> .logo):hover {
 .brushed {
   margin-inline: -0.09em -0.22em;
   padding: 0 0.22em 0.27em 0.09em;
-  background: url('../assets/highlight-brush.svg') left bottom / 100% var(--brush-height, 0.56em) no-repeat;
+  background: url('../assets/patterns/highlight-brush.svg') left bottom / 100% var(--brush-height, 0.56em) no-repeat;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }

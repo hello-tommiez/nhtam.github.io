@@ -225,11 +225,11 @@ function renderAction(el, lang) {
   }
 }
 
-function badge({ image, alt, tip: name }) {
+function badge({ id, alt, tip: name }) {
   const item = make('li')
   Object.assign(item.dataset, { tip: 'badge', tipVi: name.vi, tipEn: name.en })
   const img = make('img')
-  img.src = image
+  img.src = `assets/illustrations/medal-${id}.svg`
   img.alt = alt
   item.append(img)
   return item
@@ -265,11 +265,6 @@ function renderContent(lang) {
     else el.textContent = text
   }
   for (const el of all('[data-action]')) renderAction(el, lang)
-
-  const portrait = document.querySelector('.portrait')
-  const photo = portrait.querySelector('.portrait__frame img')
-  portrait.hidden = !content.about.portrait
-  if (content.about.portrait && photo.getAttribute('src') !== content.about.portrait) photo.src = content.about.portrait
 
   const badges = content.about.certificates.filter((item) => item.show)
   document.querySelector('.about__badges').replaceChildren(...badges.map(badge))

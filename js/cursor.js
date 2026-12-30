@@ -3,8 +3,8 @@
 // Điểm bấm x, y tính bằng pixel từ góc trên bên trái của hình 32 × 32.
 const CURSOR_SIZE = 32
 const CURSOR = {
-  default: { image: 'assets/cursor-default@2x.png', x: 3, y: 3 },
-  pointer: { image: 'assets/cursor-pointer@2x.png', x: 12, y: 3 },
+  default: { image: 'assets/icons/cursor-default@2x.png', x: 3, y: 3 },
+  pointer: { image: 'assets/icons/cursor-pointer@2x.png', x: 12, y: 3 },
   // Nối với index.html bằng data-tip.
   tips: {
     projects: { vi: 'Xem dự án', en: 'See my projects' },
@@ -23,11 +23,11 @@ const CURSOR = {
   },
 }
 
-/** Phần nào chưa lưu trong CMS thì lấy bản gốc. */
+/** Phần nào chưa lưu trong CMS thì lấy bản gốc. Hình luôn lấy từ assets/icons, không theo bản đã lưu. */
 function fillCursor(saved = {}) {
   return {
-    default: { ...CURSOR.default, ...saved.default },
-    pointer: { ...CURSOR.pointer, ...saved.pointer },
+    default: { ...CURSOR.default, ...saved.default, image: CURSOR.default.image },
+    pointer: { ...CURSOR.pointer, ...saved.pointer, image: CURSOR.pointer.image },
     tips: { ...CURSOR.tips, ...saved.tips },
   }
 }

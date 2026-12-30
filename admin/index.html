@@ -6,9 +6,9 @@
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     <!-- Trang này giữ token GitHub, nên chỉ được chạy code của chính website và chỉ được gọi tới GitHub. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: https://avatars.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https://avatars.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; base-uri 'none'" />
     <title>TM CMS · About</title>
-    <link rel="icon" href="../assets/monogram-brand.svg" type="image/svg+xml" />
+    <link rel="icon" href="../assets/logos/monogram-brand.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Grandstander:ital,wght@0,400;0,600;1,400&display=swap" />
@@ -22,7 +22,7 @@
     <main class="login" id="login" hidden>
       <form class="card login__card" id="login-form">
         <header class="login__header">
-          <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/monogram-brand.svg" alt="" /><img src="../assets/wordmark-cms.svg" alt="" /></span>
+          <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/logos/monogram-brand.svg" alt="" /><img src="../assets/logos/wordmark-cms.svg" alt="" /></span>
           <div>
             <h1>Login CMS</h1>
             <p>Use a GitHub token with write access to <span id="login-repo"></span>.</p>
@@ -50,7 +50,7 @@
 
     <div class="shell" id="app" hidden>
       <aside class="sidebar">
-        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/monogram-brand.svg" alt="" /><img src="../assets/wordmark-cms.svg" alt="" /></span>
+        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/logos/monogram-brand.svg" alt="" /><img src="../assets/logos/wordmark-cms.svg" alt="" /></span>
         <nav aria-label="CMS">
           <p class="divider">Page</p>
           <ul>
@@ -107,12 +107,12 @@
 
     <dialog class="dialog" id="review" aria-labelledby="review-title" aria-describedby="review-desc">
       <header>
-        <span class="dialog__icon"><img src="../assets/cms-alert.svg" alt="" /></span>
+        <span class="dialog__icon"><img src="../assets/icons/cms-alert.svg" alt="" /></span>
         <div>
           <h2 id="review-title"></h2>
           <p id="review-desc">If saved, the website keeps the previous version.</p>
         </div>
-        <button type="button" id="review-close" aria-label="Close"><img src="../assets/cms-close.svg" alt="" /></button>
+        <button type="button" id="review-close" aria-label="Close"><img src="../assets/icons/cms-close.svg" alt="" /></button>
       </header>
       <ul id="review-list"></ul>
       <footer>
