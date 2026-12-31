@@ -25,25 +25,25 @@
           <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/logos/monogram-brand.svg" alt="" /><img src="../assets/logos/wordmark-cms.svg" alt="" /></span>
           <div>
             <h1>Login CMS</h1>
-            <p>Use a GitHub token with write access to <span id="login-repo"></span>.</p>
+            <p>Use a GitHub token with write access to <span id="login-repo"></span></p>
           </div>
         </header>
         <div class="login__fields">
-          <label class="field">
-            <span class="field__label">GitHub token</span>
+          <div class="login__field">
+            <label class="field__label" for="token">GitHub token</label>
             <span class="login__token">
               <span class="icon icon--github"></span>
               <input class="input" id="token" name="password" type="password" autocomplete="current-password" placeholder="github_pat_..." aria-describedby="login-error" enterkeyhint="go" required />
             </span>
-          </label>
+            <p class="login__error" id="login-error" role="alert" hidden></p>
+          </div>
           <label class="check-row"><input class="checkbox" id="remember" type="checkbox" />Remember me</label>
-          <p class="note note--danger" id="login-error" role="alert" hidden></p>
         </div>
         <footer class="login__footer">
-          <a class="link" href="../">← Về website</a>
+          <a class="login__back" href="../"><span>Về website</span></a>
           <!-- Chưa nhập token thì hiện nút tạo token, nhập rồi thì hiện nút Sign in (xem css/cms.css). -->
-          <a class="button button--brand button--sm" id="login-generate" href="https://github.com/settings/personal-access-tokens/new?name=TM%20CMS&amp;contents=write" target="_blank" rel="noreferrer">Generate new token</a>
-          <button class="button button--brand button--sm" id="login-submit">Sign in</button>
+          <a class="button button--brand" id="login-generate" href="https://github.com/settings/personal-access-tokens/new?name=TM%20CMS&amp;contents=write" target="_blank" rel="noreferrer">Generate token</a>
+          <button class="button button--brand" id="login-submit">Sign in</button>
         </footer>
       </form>
     </main>
