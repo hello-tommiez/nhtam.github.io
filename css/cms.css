@@ -78,7 +78,7 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .checkbox { appearance: none; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--border-input); border-radius: 4px; background: var(--background-canvas); cursor: var(--cursor-pointer); }
 .checkbox:hover { border-color: var(--text-hint); }
 .checkbox:checked { border-color: var(--background-interactive); background: var(--background-interactive); }
-.checkbox:checked::before { content: ''; width: 10px; height: 8px; background: var(--text-on-interactive); -webkit-mask: url('../assets/icons/cms-check.svg') center / contain no-repeat; mask: url('../assets/icons/cms-check.svg') center / contain no-repeat; }
+.checkbox:checked::before { content: ''; width: 13px; height: 13px; background: var(--text-on-interactive); -webkit-mask: url('../assets/icons/cms-check.svg') center / contain no-repeat; mask: url('../assets/icons/cms-check.svg') center / contain no-repeat; }
 .check-row { display: flex; align-items: center; justify-self: start; gap: 8px; line-height: 22px; }
 
 /* ===== Đăng nhập ===== */
@@ -117,7 +117,8 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .login .checkbox:hover { border-color: var(--brand-edge); }
 .login .checkbox:checked { border-color: var(--brand-edge); background: var(--brand-face); }
 .login .checkbox:checked:hover { background: var(--brand-face-hover); }
-.login .checkbox:checked::before { background: var(--text-on-interactive); }
+/* Dấu tick 16px (tmg/icon/check), nằm sát mép trên ô như thiết kế */
+.login .checkbox:checked::before { width: 16px; height: 16px; translate: 0 -1px; background: var(--text-on-interactive); }
 .login .checkbox:focus-visible { outline: 0; border-color: var(--focus-edge); }
 .login .check-row:active .checkbox { height: 18px; margin-top: 1px; border-width: 2px; border-color: var(--brand-edge); background: var(--brand-face-press); }
 .login .check-row:active .checkbox:checked { background: var(--brand-face-checked-press); }
