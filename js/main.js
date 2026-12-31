@@ -266,6 +266,12 @@ function renderContent(lang) {
   }
   for (const el of all('[data-action]')) renderAction(el, lang)
 
+  // Ảnh tải lên từ CMS (data: là bản đang xem thử), không có thì dùng ảnh gốc.
+  const photo = content.about.portrait
+  const portrait = document.querySelector('.portrait__frame img')
+  const source = /^(assets\/uploads\/|data:)/.test(photo) ? photo : 'assets/illustrations/portrait.jpg'
+  if (portrait.getAttribute('src') !== source) portrait.src = source
+
   const badges = content.about.certificates.filter((item) => item.show)
   document.querySelector('.about__badges').replaceChildren(...badges.map(badge))
   if (!badges.length) document.querySelector('[data-text="about.certTitle"]').hidden = true

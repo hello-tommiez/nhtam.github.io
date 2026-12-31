@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     <!-- Trang này giữ token GitHub, nên chỉ được chạy code của chính website và chỉ được gọi tới GitHub. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' https://avatars.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: https://avatars.githubusercontent.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; form-action 'none'; base-uri 'none'" />
     <title>TM CMS · About</title>
     <link rel="icon" href="../assets/logos/monogram-brand.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,40 +49,41 @@
     </main>
 
     <div class="shell" id="app" hidden>
-      <aside class="sidebar">
-        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/logos/monogram-brand.svg" alt="" /><img src="../assets/logos/wordmark-cms.svg" alt="" /></span>
+      <aside class="sidebar" id="sidebar">
+        <span class="cms-logo" role="img" aria-label="TM CMS"><img src="../assets/logos/monogram-mono.svg" alt="" /><img src="../assets/logos/wordmark-cms.svg" alt="" /></span>
+        <button type="button" class="round round--edge sidebar__toggle" data-sidebar aria-label="Thu gọn hoặc mở menu" aria-controls="sidebar"><span class="icon icon--toggle"></span></button>
         <nav aria-label="CMS">
-          <p class="divider">Page</p>
+          <p class="sidebar__title">Page</p>
           <ul>
-            <li><a href="#about">About<small>Giới thiệu</small></a></li>
-            <li><span aria-disabled="true" title="Sắp có">Projects<small>Dự án</small></span></li>
-            <li><span aria-disabled="true" title="Sắp có">Blogs<small>Bài viết</small></span></li>
-            <li><span aria-disabled="true" title="Sắp có">Contact<small>Liên hệ</small></span></li>
+            <li><a href="#about" title="About"><span class="icon icon--user"></span><span>About</span></a></li>
+            <li><span aria-disabled="true" title="Projects · Sắp có"><span class="icon icon--smartphone"></span><span>Projects</span></span></li>
+            <li><span aria-disabled="true" title="Blogs · Sắp có"><span class="icon icon--blog"></span><span>Blogs</span></span></li>
+            <li><span aria-disabled="true" title="Contact · Sắp có"><span class="icon icon--mail"></span><span>Contact</span></span></li>
           </ul>
-          <p class="divider">System</p>
+          <p class="sidebar__title">System</p>
           <ul>
-            <li><span aria-disabled="true" title="Sắp có">Show Case<small>Case studies</small></span></li>
-            <li><span aria-disabled="true" title="Sắp có">Certificates<small>Chứng chỉ</small></span></li>
-            <li><a href="#settings">Site settings<small>Cài đặt hệ thống</small></a></li>
+            <li><span aria-disabled="true" title="Show Case · Sắp có"><span class="icon icon--star"></span><span>Show Case</span></span></li>
+            <li><span aria-disabled="true" title="Certificates · Sắp có"><span class="icon icon--certificate"></span><span>Certificates</span></span></li>
+            <li><span aria-disabled="true" title="Topics · Sắp có"><span class="icon icon--tag"></span><span>Topics</span></span></li>
+            <li><a href="#settings" title="Site settings"><span class="icon icon--setting"></span><span>Site settings</span></a></li>
           </ul>
         </nav>
         <footer class="account">
           <img class="account__photo" id="account-photo" alt="" />
-          <p>GitHub<small id="account-name"></small></p>
-          <button type="button" class="link link--underline" id="logout">Đăng xuất</button>
-          <p class="account__note">Đợi 1–2 phút mỗi lần nhấn “Save Changes”</p>
+          <p><strong id="account-name"></strong><small>GitHub</small></p>
+          <button type="button" class="round" id="logout" aria-label="Đăng xuất" title="Đăng xuất"><span class="icon icon--logout"></span></button>
         </footer>
       </aside>
 
       <main class="editor">
         <header class="topbar">
+          <button type="button" class="round" data-sidebar aria-label="Menu" aria-controls="sidebar"><span class="icon icon--menu"></span></button>
           <h1 id="page-title">About</h1>
           <a class="button button--neutral" href="../" target="_blank">View page</a>
-          <button type="button" class="button button--brand" id="save">Save Changes</button>
+          <button type="button" class="button button--brand" id="save">Save changes</button>
         </header>
         <div class="tabs">
           <div class="tabs__list" id="tabs" role="tablist" aria-labelledby="page-title"></div>
-          <span id="page-status" aria-live="polite"></span>
         </div>
         <div class="editor__body">
           <section class="card form" id="panel" role="tabpanel"></section>
@@ -116,8 +117,8 @@
       </header>
       <ul id="review-list"></ul>
       <footer>
-        <button type="button" class="box-button" id="review-save">Save changes</button>
-        <button type="button" class="box-button box-button--brand" id="review-open">Review</button>
+        <button type="button" class="button button--neutral" id="review-save">Save changes</button>
+        <button type="button" class="button button--brand" id="review-open">Review</button>
       </footer>
     </dialog>
 

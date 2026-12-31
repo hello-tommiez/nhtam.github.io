@@ -92,20 +92,24 @@ class Repo {
     return parseContent(await response.text())
   }
 
-  async save(content) {
+  /** `files`: file nhị phân (ảnh) ghi cùng một commit với nội dung. */
+  async save(content, files = []) {
     const head = await this.head()
     const current = await this.contentFile(head)
     // Có người (hoặc tab khác) đã lưu sau khi mình mở trang: dừng lại, không ghi đè.
     if ((current?.sha ?? null) !== this.contentSha) throw new GitHubError(409, '')
-    const [base, blob] = await Promise.all([
+    const upload = (content) => this.repo('/git/blobs', { method: 'POST', body: { content, encoding: 'base64' } })
+    const [base, blob, ...extra] = await Promise.all([
       this.repo(`/git/commits/${head}`),
-      this.repo('/git/blobs', { method: 'POST', body: { content: toBase64(printContent(content)), encoding: 'base64' } }),
+      upload(toBase64(printContent(content))),
+      ...files.map((file) => upload(file.base64)),
     ])
+    const entry = (path, sha) => ({ path, mode: '100644', type: 'blob', sha })
     const tree = await this.repo('/git/trees', {
       method: 'POST',
       body: {
         base_tree: base.tree.sha,
-        tree: [{ path: CONTENT_PATH, mode: '100644', type: 'blob', sha: blob.sha }],
+        tree: [entry(CONTENT_PATH, blob.sha), ...files.map((file, i) => entry(file.path, extra[i].sha))],
       },
     })
     const commit = await this.repo('/git/commits', {

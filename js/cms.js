@@ -62,6 +62,30 @@ const views = new WeakMap() // câu → hàm vẽ lại trạng thái của câu
 
 const imageUrl = (image) => new URL(`../${image}`, location.href).href
 
+/* ---------- Ảnh đại diện ---------- */
+const UPLOADS = 'assets/uploads/' // cùng tên thư mục với js/main.js
+const DEFAULT_PHOTO = 'assets/illustrations/portrait.jpg'
+const photos = new Map() // đường dẫn → ảnh vừa chọn (data URL), vì website cần 1–2 phút mới có file
+const uploaded = new Set() // ảnh đã ghi lên GitHub
+const isCustomPhoto = (path) => Boolean(path?.startsWith(UPLOADS))
+
+/** Cắt giữa và thu về 896 × 1120 (gấp đôi khung 448 × 560), để file nhẹ. */
+async function readPhoto(file) {
+  if (!file.type.startsWith('image/')) throw new Error('Hãy chọn một file ảnh.')
+  if (file.size > 10 * 1024 * 1024) throw new Error('Ảnh lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn.')
+  const bitmap = await createImageBitmap(file).catch(() => {
+    throw new Error('Không đọc được ảnh này. Hãy dùng JPG, PNG hoặc WebP.')
+  })
+  const canvas = h('canvas', { width: 896, height: 1120 })
+  const scale = Math.max(canvas.width / bitmap.width, canvas.height / bitmap.height)
+  const [width, height] = [bitmap.width * scale, bitmap.height * scale]
+  const context = canvas.getContext('2d')
+  context.fillStyle = '#ffffff' // JPEG không có nền trong suốt
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(bitmap, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height)
+  return canvas.toDataURL('image/jpeg', 0.86)
+}
+
 const isDirty = () => edit && JSON.stringify(toSave(edit)) !== savedJson
 
 /* ---------- Danh sách câu trong từng tab ---------- */
@@ -93,8 +117,8 @@ const TABS = {
     render: renderHero,
   },
   about: {
-    label: 'About',
-    heading: 'About',
+    label: 'Introduce',
+    heading: 'Introduce',
     texts: ({ about }) => [
       { name: 'Title', text: about.title },
       { name: 'Highlight', text: about.highlight },
@@ -107,7 +131,7 @@ const TABS = {
   },
   journey: {
     label: 'Journey',
-    heading: 'My journey',
+    heading: 'Journey',
     texts: ({ journey }) => [
       { name: 'Title', text: journey.title },
       { name: 'Description', text: journey.desc },
@@ -120,7 +144,7 @@ const TABS = {
   },
   guidelines: {
     label: 'Guidelines',
-    heading: 'How I work',
+    heading: 'Guidelines',
     texts: ({ guidelines }) => [
       { name: 'Title', text: guidelines.title },
       { name: 'Description', text: guidelines.desc },
@@ -314,6 +338,7 @@ function bilingual(label, text, { long = false, extra, onfocus, title } = {}) {
     en.readOnly = text.state === 'translating'
     en.classList.toggle('is-translating', en.readOnly)
     en.placeholder = { translating: 'Translating...', error: 'Enter English' }[text.state] ?? 'Auto translate'
+    en.dataset.state = text.state
     status.replaceChildren(...(STATUS[text.state] ? [statusBadge(...STATUS[text.state])] : []))
 
     const parts = []
@@ -375,7 +400,7 @@ function toggle(label, checked, onchange, className = '') {
 
 const divider = (label) => h('p', { className: 'divider' }, label)
 const addButton = (label, onclick) =>
-  h('div', { className: 'add' }, h('button', { type: 'button', className: 'button button--neutral button--sm', onclick }, `+ ${label}`))
+  h('div', { className: 'add' }, h('button', { type: 'button', className: 'button button--neutral button--sm', onclick }, icon('plus'), label))
 
 /** Bỏ một mục khỏi danh sách, có nút Undo để lấy lại. */
 function removeItem(list, item, name) {
@@ -396,14 +421,14 @@ function renderHero({ hero }) {
   }
   return [
     ...hero.titles.flatMap((title, i) => [
-      bilingual(`Title ${i + 1}`, title.text, {
+      bilingual(`Title-${i + 1}`, title.text, {
         long: true,
         onfocus: shows(i),
         extra: hero.titles.length > 1 ? linkButton('Remove', () => removeItem(hero.titles, title, `Title ${i + 1}`)) : null,
       }),
-      bilingual(`Highlight ${i + 1}`, title.highlight, { onfocus: shows(i), title: title.text }),
+      bilingual(hero.titles.length > 1 ? `Highlight-${i + 1}` : 'Highlight', title.highlight, { onfocus: shows(i), title: title.text }),
     ]),
-    addButton('Add Title', () => {
+    addButton('Add title', () => {
       const title = { text: newText(), highlight: newText() }
       hero.titles.push(title)
       renderTab()
@@ -430,6 +455,54 @@ function renderHero({ hero }) {
   ]
 }
 
+function photoField(about) {
+  const custom = isCustomPhoto(about.portrait)
+  const path = custom ? about.portrait : DEFAULT_PHOTO
+  const input = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true })
+  const set = (value) => {
+    about.portrait = value
+    renderTab()
+  }
+  async function pick(file) {
+    if (!file) return
+    try {
+      const data = await readPhoto(file)
+      const name = `${UPLOADS}portrait-${Date.now()}.jpg`
+      photos.set(name, data)
+      set(name)
+    } catch (error) {
+      toast(error.message)
+    }
+  }
+  input.addEventListener('change', () => pick(input.files[0]))
+  const round = (name, label, onclick, className = '') =>
+    h('button', { type: 'button', className: `round round--face ${className}`, ariaLabel: label, title: label, onclick }, icon(name))
+  const box = h(
+    'div',
+    { className: 'upload' },
+    h('img', { className: 'upload__photo', src: photos.get(path) ?? imageUrl(path), alt: 'Ảnh đại diện' }),
+    h('span', { className: 'upload__badge' }, icon('tick')),
+    h(
+      'div',
+      { className: 'upload__actions' },
+      round('refresh', 'Đổi ảnh (448 × 560, tối đa 10 MB)', () => input.click()),
+      // Xoá ảnh đã tải lên thì website quay về ảnh gốc đi kèm code.
+      custom ? round('trash', 'Xoá ảnh này, dùng lại ảnh gốc', () => {
+        const old = about.portrait
+        set('')
+        toast('Removed photo', 'Undo', () => set(old))
+      }, 'round--danger') : null,
+    ),
+    input,
+  )
+  box.addEventListener('dragover', (event) => event.preventDefault())
+  box.addEventListener('drop', (event) => {
+    event.preventDefault()
+    pick(event.dataTransfer.files[0])
+  })
+  return box
+}
+
 function renderAbout({ about }) {
   const certificates = about.certificates.map((item) => {
     const row = h(
@@ -447,8 +520,12 @@ function renderAbout({ about }) {
     return row
   })
   return [
-    bilingual('Title', about.title, { long: true }),
-    bilingual('Highlight', about.highlight, { title: about.title }),
+    h(
+      'div',
+      { className: 'intro-head' },
+      photoField(about),
+      h('div', {}, bilingual('Title', about.title, { long: true }), bilingual('Highlight', about.highlight, { title: about.title })),
+    ),
     bilingual('Intro', about.intro, { long: true }),
     bilingual('Experience', about.experience, { long: true }),
     bilingual('Now', about.now, { long: true }),
@@ -471,7 +548,8 @@ function accordion(item, title, ...children) {
   const body = h('div', { className: 'accordion__body' }, ...children)
   const button = h('button', { type: 'button', className: 'accordion__head' }, h('span', {}, name, meta), icon('chevron'))
   const draw = () => {
-    ;[name.textContent, meta.textContent] = title()
+    ;[name.textContent, meta.textContent = ''] = title()
+    meta.hidden = !meta.textContent
     button.ariaExpanded = String(opened.has(item))
     body.hidden = !opened.has(item)
   }
@@ -499,7 +577,7 @@ function renderJourney({ journey }) {
   return [
     bilingual('Title', journey.title),
     bilingual('Description', journey.desc, { long: true }),
-    divider('Journey'),
+    divider('Journeys'),
     h(
       'div',
       { className: 'stack' },
@@ -521,13 +599,14 @@ function renderJourney({ journey }) {
         })
         return accordion(
           item,
-          () => [stageName(item), [item.company, showStart(item.start)].filter(Boolean).join(' · ')],
+          () => [stageName(item)],
           bilingual('Journey name', item.role),
           h(
             'div',
             { className: 'field__columns' },
             start,
             plainField('Company', item.company, {
+              placeholder: 'TM Studio',
               onchange: (input) => {
                 item.company = input.value
                 changed()
@@ -538,7 +617,7 @@ function renderJourney({ journey }) {
           h(
             'div',
             { className: 'form__foot' },
-            toggle('Current', item.current, (on) => {
+            toggle('Current journey', item.current, (on) => {
               item.current = on
               changed()
             }),
@@ -547,7 +626,7 @@ function renderJourney({ journey }) {
         )
       }),
     ),
-    addButton('Add Journey', () => {
+    addButton('Add journey', () => {
       const now = new Date()
       const item = { role: newText(), start: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`, company: '', current: false, desc: newText() }
       stages.push(item)
@@ -563,21 +642,21 @@ function renderGuidelines({ guidelines }) {
   return [
     bilingual('Title', guidelines.title),
     bilingual('Description', guidelines.desc, { long: true }),
-    divider('Rules'),
+    divider('Guidelines'),
     h(
       'div',
       { className: 'stack' },
       ...rules.map((item) =>
         accordion(
           item,
-          () => [ruleName(item), ''],
-          bilingual('Guideline', item.title),
-          bilingual('Example', item.desc, { long: true }),
+          () => [ruleName(item)],
+          bilingual('Guideline name', item.title),
+          bilingual('Real example', item.desc, { long: true }),
           h('div', { className: 'form__foot form__foot--end' }, linkButton('Remove', () => removeItem(rules, item, ruleName(item)))),
         ),
       ),
     ),
-    addButton('Add Guideline', () => {
+    addButton('Add guideline', () => {
       const item = { title: newText(), desc: newText() }
       rules.push(item)
       opened.add(item)
@@ -647,17 +726,13 @@ function renderCursor({ cursor }) {
 
 /* ---------- Tab, trạng thái chung ---------- */
 function drawStatus() {
-  let total = 0
   for (const button of $('tabs').children) {
     const count = pendingIn(button.dataset.tab).length
-    total += count
     const selected = button.dataset.tab === tab
     button.ariaSelected = String(selected)
     button.tabIndex = selected ? 0 : -1
     button.replaceChildren(TABS[button.dataset.tab].label, ...(count ? [h('span', { className: 'count', ariaLabel: `${count} to review` }, String(count))] : []))
   }
-  const [color, label] = total ? ['warning', `${total} sens pending`] : ['success', 'Approved']
-  if ($('page-status').textContent !== label) $('page-status').replaceChildren(statusBadge(color, label))
 }
 
 function changed() {
@@ -762,6 +837,7 @@ function updatePreview() {
   const show = frame.contentWindow?.previewAbout
   if (!show) return
   const draft = toPreview(edit)
+  draft.about = { ...draft.about, portrait: photos.get(draft.about.portrait) ?? draft.about.portrait }
   // Tiêu đề trống không được vẽ, nên phải đếm lại vị trí.
   const title = draft.hero.titles.slice(0, titleShown).filter(({ text }) => text[look.lang]).length
   show(draft, { lang: look.lang, section: tab, title })
@@ -843,7 +919,10 @@ async function save() {
   const json = JSON.stringify(content)
   const texts = Object.keys(TABS).flatMap((key) => TABS[key].texts(edit).map(({ text }) => ({ text, vi: text.vi, en: text.en, approved: !needsReview(text) })))
   try {
-    await repo.save(content)
+    const photo = content.about.portrait
+    const files = photos.has(photo) && !uploaded.has(photo) ? [{ path: photo, base64: photos.get(photo).split(',')[1] }] : []
+    await repo.save(content, files)
+    for (const { path } of files) uploaded.add(path)
     savedJson = json
     useSavedCursors()
     for (const { text, vi, en, approved } of texts) if (approved) text.live = { vi, en }
@@ -853,7 +932,7 @@ async function save() {
     toast(explain(error))
   }
   button.disabled = false
-  button.textContent = 'Save Changes'
+  button.textContent = 'Save changes'
 }
 
 $('save').addEventListener('click', () => {
@@ -869,6 +948,27 @@ $('review-close').addEventListener('click', () => $('review').close())
 addEventListener('beforeunload', (event) => {
   if (isDirty()) event.preventDefault()
 })
+
+/* ---------- Menu bên: máy tính thì thu gọn, điện thoại thì mở ra ---------- */
+const narrow = matchMedia('(max-width: 800px)')
+function drawSidebar() {
+  const expanded = narrow.matches ? $('app').classList.contains('is-menu') : !$('app').classList.contains('is-collapsed')
+  for (const button of document.querySelectorAll('[data-sidebar]')) button.ariaExpanded = String(expanded)
+}
+for (const button of document.querySelectorAll('[data-sidebar]')) {
+  button.addEventListener('click', () => {
+    $('app').classList.toggle(narrow.matches ? 'is-menu' : 'is-collapsed')
+    drawSidebar()
+  })
+}
+for (const link of document.querySelectorAll('.sidebar nav a')) {
+  link.addEventListener('click', () => {
+    $('app').classList.remove('is-menu')
+    drawSidebar()
+  })
+}
+narrow.addEventListener('change', drawSidebar)
+drawSidebar()
 
 /* ---------- Đăng nhập ---------- */
 /** Website ở ten.github.io/repo thì đoán được tên repo. */
