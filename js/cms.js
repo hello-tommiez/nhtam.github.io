@@ -288,17 +288,46 @@ const statusBadge = (color, label) => h('span', { className: `status status--${c
 const smallButton = (label, onclick) => h('button', { type: 'button', className: 'button button--brand button--sm', onclick }, label)
 const linkButton = (label, onclick) => h('button', { type: 'button', className: 'link', onclick }, label)
 
-/** `title`: ô này là Highlight của Title đó. */
-function bilingual(label, text, { long = false, extra, onfocus, title } = {}) {
+/* Trình duyệt không có field-sizing: tự đặt chiều cao textarea theo nội dung. */
+function fitHeight(area) {
+  // Đang bị ẩn (mục đóng) thì chưa đo được, ResizeObserver sẽ gọi lại khi hiện ra.
+  if (!area.offsetParent) return
+  const scrollers = [document.querySelector('.editor__body'), document.scrollingElement]
+  const tops = scrollers.map((el) => el.scrollTop)
+  area.style.height = 'auto'
+  area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`
+  scrollers.forEach((el, i) => (el.scrollTop = tops[i]))
+}
+const areaWidths = new WeakMap()
+const areaSizes = CSS.supports('field-sizing', 'content')
+  ? null
+  : new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        if (areaWidths.get(target) === target.offsetWidth) continue
+        areaWidths.set(target, target.offsetWidth)
+        fitHeight(target)
+      }
+    })
+// Font tải xong thì chữ xuống dòng khác đi.
+if (areaSizes) document.fonts.addEventListener('loadingdone', () => document.querySelectorAll('textarea.input').forEach(fitHeight))
+
+/** `title`: ô này là Highlight của Title đó. `name`: tên cho trình đọc màn hình khi nhãn bị trùng. */
+function bilingual(label, text, { long = false, name = label, extra, onfocus, title } = {}) {
   if (title) {
     text.title = title
     title.mark = text
   }
   const input = (language) =>
-    h(long ? 'textarea' : 'input', { className: 'input', value: text[language], ariaLabel: `${label}, ${language === 'vi' ? 'Vietnamese' : 'English'}`, lang: language })
+    h(long ? 'textarea' : 'input', { className: 'input', value: text[language], ariaLabel: `${name}, ${language === 'vi' ? 'Vietnamese' : 'English'}`, lang: language })
   const vi = input('vi')
   const en = input('en')
   vi.placeholder = 'Enter Vietnamese'
+  if (long && areaSizes) {
+    for (const area of [vi, en]) {
+      area.addEventListener('input', () => fitHeight(area))
+      areaSizes.observe(area)
+    }
+  }
   const status = h('span', { ariaLive: 'polite' })
   const after = h('div', { className: 'field__after' })
   let timer
@@ -334,7 +363,11 @@ function bilingual(label, text, { long = false, extra, onfocus, title } = {}) {
   })
 
   function draw() {
-    for (const [el, language] of [[vi, 'vi'], [en, 'en']]) if (el.value !== text[language]) el.value = text[language]
+    for (const [el, language] of [[vi, 'vi'], [en, 'en']]) {
+      if (el.value === text[language]) continue
+      el.value = text[language]
+      if (long && areaSizes) fitHeight(el)
+    }
     en.readOnly = text.state === 'translating'
     en.classList.toggle('is-translating', en.readOnly)
     en.placeholder = { translating: 'Translating...', error: 'Enter English' }[text.state] ?? 'Auto translate'
@@ -426,7 +459,7 @@ function renderHero({ hero }) {
         onfocus: shows(i),
         extra: hero.titles.length > 1 ? linkButton('Remove', () => removeItem(hero.titles, title, `Title ${i + 1}`)) : null,
       }),
-      bilingual(hero.titles.length > 1 ? `Highlight-${i + 1}` : 'Highlight', title.highlight, { onfocus: shows(i), title: title.text }),
+      bilingual('Highlight', title.highlight, { name: hero.titles.length > 1 ? `Highlight-${i + 1}` : 'Highlight', onfocus: shows(i), title: title.text }),
     ]),
     addButton('Add title', () => {
       const title = { text: newText(), highlight: newText() }
@@ -531,7 +564,7 @@ function renderAbout({ about }) {
     bilingual('Now', about.now, { long: true }),
     divider('Certificates'),
     bilingual('Header Certificate', about.certTitle),
-    h('div', { className: 'stack' }, ...certificates),
+    h('div', { className: 'stack stack--tight' }, ...certificates),
     h(
       'div',
       { className: 'form__foot' },
@@ -583,7 +616,7 @@ function renderJourney({ journey }) {
       { className: 'stack' },
       ...sorted.map((item) => {
         const start = plainField('Start', showStart(item.start), {
-          placeholder: 'MM / YYYY',
+          placeholder: 'mm / yyyy',
           inputMode: 'numeric',
           onchange: (input) => {
             const value = readStart(input.value)
@@ -603,7 +636,7 @@ function renderJourney({ journey }) {
           bilingual('Journey name', item.role),
           h(
             'div',
-            { className: 'field__columns' },
+            { className: 'field__columns field__columns--plain' },
             start,
             plainField('Company', item.company, {
               placeholder: 'TM Studio',
