@@ -78,7 +78,7 @@ textarea.input { min-height: 96px; padding-block: 8px; resize: vertical; field-s
 .checkbox { appearance: none; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--border-input); border-radius: 4px; background: var(--background-canvas); cursor: var(--cursor-pointer); }
 .checkbox:hover { border-color: var(--text-hint); }
 .checkbox:checked { border-color: var(--background-interactive); background: var(--background-interactive); }
-.checkbox:checked::before { content: ''; width: 13px; height: 13px; background: var(--text-on-interactive); -webkit-mask: url('../assets/icons/cms-check.svg') center / contain no-repeat; mask: url('../assets/icons/cms-check.svg') center / contain no-repeat; }
+.checkbox:checked::before { content: ''; width: 13px; height: 13px; background: var(--text-on-interactive); -webkit-mask: url('../assets/icons/cms-check.svg?v=2') center / contain no-repeat; mask: url('../assets/icons/cms-check.svg?v=2') center / contain no-repeat; }
 .check-row { display: flex; align-items: center; justify-self: start; gap: 8px; line-height: 22px; }
 
 /* ===== Đăng nhập ===== */
